@@ -1,10 +1,10 @@
-# Симулятор дрона · Города России
+# Небо России · Симулятор дрона
 
 <p align="center">
-  <img src="assets/palace-BT4ptBqy.webp" width="480" alt="Вид с дрона на кремлёвский ансамбль">
+  <img src="assets/previews/moskva.webp" width="480" alt="Вид с дрона на Кремль — Москва">
 </p>
 
-Полётный симулятор FPV-дрона с российскими локациями. Веб-версия (WebGL 2), работает в браузере — без установки.
+**Небо России** — полётный симулятор FPV-дрона с российскими локациями. Веб-версия (WebGL 2), работает в браузере — без установки.
 
 **▶ Играть:** <https://nineupflow.github.io/drone-sim-russia/>
 
@@ -14,15 +14,15 @@
 
 | Город | Место взлёта | Превью |
 |---|---|---|
-| Москва | Красная площадь | ![Москва](assets/palace-CmIVq7RR.webp) |
-| Санкт-Петербург | Дворцовая площадь | ![Санкт-Петербург](assets/summer-Dvi7jVUO.webp) |
-| Казань | Казанский кремль | ![Казань](assets/xian-nEwsgWIq.webp) |
-| Сочи | Морской порт | ![Сочи](assets/sanya-m5cx1Ojn.webp) |
-| Нижний Новгород | Кремль и Стрелка | ![Нижний Новгород](assets/leshan-9yZOC0BI.webp) |
-| Владивосток | Золотой мост | ![Владивосток](assets/chongqing-QgYExYNb.webp) |
-| Екатеринбург | Городской центр | ![Екатеринбург](assets/shenzhen-Bfrpid7_.webp) |
-| Байкал | Ольхон · Шаманка | ![Байкал](assets/dishui-CWbCHCEG.webp) |
-| Камчатка | Вулкан Авачинский | ![Камчатка](assets/huangshan-B6gbrMv7.webp) |
+| Москва | Красная площадь | ![Москва](assets/previews/moskva.webp) |
+| Санкт-Петербург | Дворцовая площадь | ![Санкт-Петербург](assets/previews/spb.webp) |
+| Казань | Казанский кремль | ![Казань](assets/previews/kazan.webp) |
+| Сочи | Морской порт | ![Сочи](assets/previews/sochi.webp) |
+| Нижний Новгород | Кремль и Стрелка | ![Нижний Новгород](assets/previews/nnovgorod.webp) |
+| Владивосток | Золотой мост | ![Владивосток](assets/previews/vladivostok.webp) |
+| Екатеринбург | Городской центр | ![Екатеринбург](assets/previews/ekb.webp) |
+| Байкал | Ольхон · Шаманка | ![Байкал](assets/previews/baikal.webp) |
+| Камчатка | Вулкан Авачинский | ![Камчатка](assets/previews/kamchatka.webp) |
 
 ## Возможности
 
