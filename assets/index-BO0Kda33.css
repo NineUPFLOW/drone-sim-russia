@@ -29,3 +29,23 @@
   .home .reel-town{font-size:clamp(13px,4.2cqw,22px)}
   .home .credits{font-size:clamp(8px,2.9cqw,11px);right:calc(var(--r) + 4cqw)}
 }
+
+
+/* Russian layout hardening */
+#container, .stage { overflow: hidden; }
+.topbar, .top-actions, .main-controls, .rank-nav, .rank-tools { min-width: 0; }
+.top-actions { flex-wrap: wrap; gap: .45rem; }
+.top-actions > button, .top-actions > .frequency { flex: 0 1 auto; min-width: 0; }
+.sheet, .sheet-body, .ranking { max-width: 100%; box-sizing: border-box; }
+.rank-nav { display: flex; flex-wrap: wrap; align-items: center; gap: .65rem; }
+.rank-nav .switches { display: flex; flex-wrap: wrap; gap: .4rem; }
+.rank-nav .switches button:disabled { opacity: .55; cursor: default; }
+.rank-line { min-width: 0; }
+.rank-line > * { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 680px) {
+  .topbar { align-items: flex-start; }
+  .top-actions { width: 100%; justify-content: flex-start; }
+  .main-controls { grid-template-columns: minmax(0, 1fr); }
+  .rank-line { grid-template-columns: 2rem minmax(0, 1fr) auto; }
+  .rank-line > :nth-child(3) { display: none; }
+}
