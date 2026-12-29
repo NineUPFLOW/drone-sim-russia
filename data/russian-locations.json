@@ -1,7 +1,6 @@
 {
   "schemaVersion": 1,
   "country": "Россия",
-  "previewPolicy": "ai-generated-artistic-preview",
   "rating": {
     "scope": "local",
     "storage": "localStorage",
@@ -80,5 +79,6 @@
       "lon": 158.836,
       "sceneStatus": "needs-real-russian-scene"
     }
-  ]
+  ],
+  "previewStatus": "Не добавлять изображения до подготовки уникальных превью для каждой проверенной игровой сцены."
 }
