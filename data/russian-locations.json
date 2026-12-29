@@ -1,0 +1,84 @@
+{
+  "schemaVersion": 1,
+  "country": "Россия",
+  "previewPolicy": "ai-generated-artistic-preview",
+  "rating": {
+    "scope": "local",
+    "storage": "localStorage",
+    "remoteProvider": null
+  },
+  "locations": [
+    {
+      "id": "moscow",
+      "name": "Москва",
+      "area": "Красная площадь",
+      "lat": 55.7539,
+      "lon": 37.6208,
+      "sceneStatus": "needs-real-russian-scene"
+    },
+    {
+      "id": "saint-petersburg",
+      "name": "Санкт-Петербург",
+      "area": "Дворцовая площадь",
+      "lat": 59.9398,
+      "lon": 30.3146,
+      "sceneStatus": "needs-real-russian-scene"
+    },
+    {
+      "id": "kazan",
+      "name": "Казань",
+      "area": "Казанский кремль",
+      "lat": 55.7986,
+      "lon": 49.1064,
+      "sceneStatus": "needs-real-russian-scene"
+    },
+    {
+      "id": "sochi",
+      "name": "Сочи",
+      "area": "Морской порт",
+      "lat": 43.5855,
+      "lon": 39.7231,
+      "sceneStatus": "needs-real-russian-scene"
+    },
+    {
+      "id": "nizhny-novgorod",
+      "name": "Нижний Новгород",
+      "area": "Кремль и Стрелка",
+      "lat": 56.3269,
+      "lon": 44.0059,
+      "sceneStatus": "needs-real-russian-scene"
+    },
+    {
+      "id": "vladivostok",
+      "name": "Владивосток",
+      "area": "Золотой мост",
+      "lat": 43.1155,
+      "lon": 131.8855,
+      "sceneStatus": "needs-real-russian-scene"
+    },
+    {
+      "id": "yekaterinburg",
+      "name": "Екатеринбург",
+      "area": "Плотинка и центр",
+      "lat": 56.8389,
+      "lon": 60.6057,
+      "sceneStatus": "needs-real-russian-scene"
+    },
+    {
+      "id": "baikal-olkhon",
+      "name": "Байкал",
+      "area": "Ольхон и мыс Бурхан",
+      "lat": 53.2066,
+      "lon": 107.3397,
+      "sceneStatus": "needs-real-russian-scene"
+    },
+    {
+      "id": "kamchatka",
+      "name": "Камчатка",
+      "area": "Авачинский вулкан",
+      "lat": 53.256,
+      "lon": 158.836,
+      "sceneStatus": "needs-real-russian-scene"
+    }
+  ]
+}
