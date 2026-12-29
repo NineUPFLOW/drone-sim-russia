@@ -18,3 +18,5 @@ coverage/
 # Локальные тестовые артефакты
 playwright-report/
 test-results/
+
+dist/

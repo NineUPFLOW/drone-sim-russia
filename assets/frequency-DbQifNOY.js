@@ -1,1 +1,0 @@
-const s=(t,n)=>Math.max(-1,Math.min(1,Number.isFinite(t)?t/n:0));function i(t,n,o,c){const a=t<2?1:-1,r=t%2===0?-1:1,h=.104*a*s(n,.58)+.13*r*s(o,.58)+.144*a*r*s(c,2.12);return(111+t*1.23)*Math.sqrt(1+h)}export{i as s};

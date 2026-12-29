@@ -1,0 +1,12 @@
+{
+  "name": "skyward-fpv",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "node --check app.js && node --check src/core/locations.js",
+    "lint": "node scripts/check-content.mjs",
+    "test": "node scripts/test.mjs",
+    "build": "node scripts/build.mjs"
+  }
+}
