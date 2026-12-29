@@ -1,6 +1,7 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "country": "Россия",
+  "language": "ru-RU",
   "rating": {
     "scope": "local",
     "storage": "localStorage",
@@ -10,18 +11,44 @@
     {
       "id": "moscow",
       "name": "Москва",
-      "area": "Красная площадь",
+      "area": "Красная площадь и Кремль",
       "lat": 55.7539,
       "lon": 37.6208,
-      "sceneStatus": "needs-real-russian-scene"
+      "landmarks": [
+        "Московский Кремль",
+        "Храм Василия Блаженного",
+        "Исторический музей",
+        "Большой Москворецкий мост"
+      ],
+      "preview": {
+        "status": "not-created",
+        "policy": "unique-generated-artwork-must-match-scene"
+      },
+      "scene": {
+        "status": "not-built",
+        "source": "russian-geodata-required"
+      }
     },
     {
       "id": "saint-petersburg",
       "name": "Санкт-Петербург",
-      "area": "Дворцовая площадь",
+      "area": "Дворцовая площадь и Невский проспект",
       "lat": 59.9398,
       "lon": 30.3146,
-      "sceneStatus": "needs-real-russian-scene"
+      "landmarks": [
+        "Зимний дворец",
+        "Дворцовая площадь",
+        "Адмиралтейство",
+        "Исаакиевский собор"
+      ],
+      "preview": {
+        "status": "not-created",
+        "policy": "unique-generated-artwork-must-match-scene"
+      },
+      "scene": {
+        "status": "not-built",
+        "source": "russian-geodata-required"
+      }
     },
     {
       "id": "kazan",
@@ -29,7 +56,20 @@
       "area": "Казанский кремль",
       "lat": 55.7986,
       "lon": 49.1064,
-      "sceneStatus": "needs-real-russian-scene"
+      "landmarks": [
+        "Казанский кремль",
+        "Мечеть Кул-Шариф",
+        "Башня Сююмбике",
+        "Набережная Казанки"
+      ],
+      "preview": {
+        "status": "not-created",
+        "policy": "unique-generated-artwork-must-match-scene"
+      },
+      "scene": {
+        "status": "not-built",
+        "source": "russian-geodata-required"
+      }
     },
     {
       "id": "sochi",
@@ -37,7 +77,20 @@
       "area": "Морской порт",
       "lat": 43.5855,
       "lon": 39.7231,
-      "sceneStatus": "needs-real-russian-scene"
+      "landmarks": [
+        "Морской вокзал",
+        "Парк Ривьера",
+        "Черноморская набережная",
+        "Зимний театр"
+      ],
+      "preview": {
+        "status": "not-created",
+        "policy": "unique-generated-artwork-must-match-scene"
+      },
+      "scene": {
+        "status": "not-built",
+        "source": "russian-geodata-required"
+      }
     },
     {
       "id": "nizhny-novgorod",
@@ -45,23 +98,62 @@
       "area": "Кремль и Стрелка",
       "lat": 56.3269,
       "lon": 44.0059,
-      "sceneStatus": "needs-real-russian-scene"
+      "landmarks": [
+        "Нижегородский кремль",
+        "Чкаловская лестница",
+        "Стрелка Оки и Волги",
+        "Собор Александра Невского"
+      ],
+      "preview": {
+        "status": "not-created",
+        "policy": "unique-generated-artwork-must-match-scene"
+      },
+      "scene": {
+        "status": "not-built",
+        "source": "russian-geodata-required"
+      }
     },
     {
       "id": "vladivostok",
       "name": "Владивосток",
-      "area": "Золотой мост",
+      "area": "Золотой мост и бухта Золотой Рог",
       "lat": 43.1155,
       "lon": 131.8855,
-      "sceneStatus": "needs-real-russian-scene"
+      "landmarks": [
+        "Золотой мост",
+        "Золотой Рог",
+        "Орлиное гнездо",
+        "Русский мост"
+      ],
+      "preview": {
+        "status": "not-created",
+        "policy": "unique-generated-artwork-must-match-scene"
+      },
+      "scene": {
+        "status": "not-built",
+        "source": "russian-geodata-required"
+      }
     },
     {
       "id": "yekaterinburg",
       "name": "Екатеринбург",
-      "area": "Плотинка и центр",
+      "area": "Плотинка и исторический центр",
       "lat": 56.8389,
       "lon": 60.6057,
-      "sceneStatus": "needs-real-russian-scene"
+      "landmarks": [
+        "Плотинка",
+        "Дом Севастьянова",
+        "Храм на Крови",
+        "Ельцин Центр"
+      ],
+      "preview": {
+        "status": "not-created",
+        "policy": "unique-generated-artwork-must-match-scene"
+      },
+      "scene": {
+        "status": "not-built",
+        "source": "russian-geodata-required"
+      }
     },
     {
       "id": "baikal-olkhon",
@@ -69,16 +161,167 @@
       "area": "Ольхон и мыс Бурхан",
       "lat": 53.2066,
       "lon": 107.3397,
-      "sceneStatus": "needs-real-russian-scene"
+      "landmarks": [
+        "Мыс Бурхан",
+        "Скала Шаманка",
+        "Байкальские берега",
+        "Степные склоны Ольхона"
+      ],
+      "preview": {
+        "status": "not-created",
+        "policy": "unique-generated-artwork-must-match-scene"
+      },
+      "scene": {
+        "status": "not-built",
+        "source": "russian-geodata-required"
+      }
     },
     {
       "id": "kamchatka",
       "name": "Камчатка",
-      "area": "Авачинский вулкан",
+      "area": "Петропавловск-Камчатский и Авачинская бухта",
       "lat": 53.256,
       "lon": 158.836,
-      "sceneStatus": "needs-real-russian-scene"
+      "landmarks": [
+        "Авачинская бухта",
+        "Авачинский вулкан",
+        "Корякский вулкан",
+        "Никольская сопка"
+      ],
+      "preview": {
+        "status": "not-created",
+        "policy": "unique-generated-artwork-must-match-scene"
+      },
+      "scene": {
+        "status": "not-built",
+        "source": "russian-geodata-required"
+      }
+    },
+    {
+      "id": "novosibirsk",
+      "name": "Новосибирск",
+      "area": "Оперный театр и набережная Оби",
+      "lat": 55.0302,
+      "lon": 82.9204,
+      "landmarks": [
+        "Новосибирский театр оперы и балета",
+        "Михайловская набережная",
+        "Красный проспект",
+        "Бугринский мост"
+      ],
+      "preview": {
+        "status": "not-created",
+        "policy": "unique-generated-artwork-must-match-scene"
+      },
+      "scene": {
+        "status": "not-built",
+        "source": "russian-geodata-required"
+      }
+    },
+    {
+      "id": "kaliningrad",
+      "name": "Калининград",
+      "area": "Остров Канта и Рыбная деревня",
+      "lat": 54.7065,
+      "lon": 20.511,
+      "landmarks": [
+        "Кафедральный собор",
+        "Остров Канта",
+        "Рыбная деревня",
+        "Медовый мост"
+      ],
+      "preview": {
+        "status": "not-created",
+        "policy": "unique-generated-artwork-must-match-scene"
+      },
+      "scene": {
+        "status": "not-built",
+        "source": "russian-geodata-required"
+      }
+    },
+    {
+      "id": "murmansk",
+      "name": "Мурманск",
+      "area": "Кольский залив и мемориал Алёша",
+      "lat": 68.9707,
+      "lon": 33.0749,
+      "landmarks": [
+        "Мемориал Защитникам Советского Заполярья",
+        "Кольский залив",
+        "Морской вокзал",
+        "Атомный ледокол Ленин"
+      ],
+      "preview": {
+        "status": "not-created",
+        "policy": "unique-generated-artwork-must-match-scene"
+      },
+      "scene": {
+        "status": "not-built",
+        "source": "russian-geodata-required"
+      }
+    },
+    {
+      "id": "samara",
+      "name": "Самара",
+      "area": "Волжская набережная",
+      "lat": 53.1959,
+      "lon": 50.1002,
+      "landmarks": [
+        "Самарская набережная",
+        "Жигулёвский пивзавод",
+        "Площадь Славы",
+        "Ладья"
+      ],
+      "preview": {
+        "status": "not-created",
+        "policy": "unique-generated-artwork-must-match-scene"
+      },
+      "scene": {
+        "status": "not-built",
+        "source": "russian-geodata-required"
+      }
+    },
+    {
+      "id": "volgograd",
+      "name": "Волгоград",
+      "area": "Мамаев курган и набережная",
+      "lat": 48.742,
+      "lon": 44.536,
+      "landmarks": [
+        "Мамаев курган",
+        "Родина-мать зовёт!",
+        "Зал Воинской славы",
+        "Центральная набережная"
+      ],
+      "preview": {
+        "status": "not-created",
+        "policy": "unique-generated-artwork-must-match-scene"
+      },
+      "scene": {
+        "status": "not-built",
+        "source": "russian-geodata-required"
+      }
+    },
+    {
+      "id": "rostov-on-don",
+      "name": "Ростов-на-Дону",
+      "area": "Набережная Дона",
+      "lat": 47.2221,
+      "lon": 39.7203,
+      "landmarks": [
+        "Набережная Дона",
+        "Ворошиловский мост",
+        "Ростовский кафедральный собор",
+        "Театральная площадь"
+      ],
+      "preview": {
+        "status": "not-created",
+        "policy": "unique-generated-artwork-must-match-scene"
+      },
+      "scene": {
+        "status": "not-built",
+        "source": "russian-geodata-required"
+      }
     }
-  ],
-  "previewStatus": "Не добавлять изображения до подготовки уникальных превью для каждой проверенной игровой сцены."
+  ]
 }
