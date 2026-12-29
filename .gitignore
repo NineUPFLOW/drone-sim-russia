@@ -1,0 +1,20 @@
+# Системные файлы
+.DS_Store
+Thumbs.db
+*.swp
+*.tmp
+*.log
+
+# Локальные настройки редакторов
+.vscode/
+.idea/
+
+# Зависимости и результаты сборки
+node_modules/
+dist/
+build/
+coverage/
+
+# Локальные тестовые артефакты
+playwright-report/
+test-results/
