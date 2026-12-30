@@ -5,7 +5,7 @@ const IDS=["scout","racer","cine","cargo","long"];
 let host=null,canvas=null,renderer=null,scene=null,camera=null,model=null,frameId=0;
 let podiumMeshes=[],shadowTexture=null;
 let active="",yaw=-.72,pitch=-.38,drag=null,previous=0,fitScale=1,baseLift=0;
-const fitFor=(id)=>{fitScale=id==="cine"?1.45:id==="cargo"?1.55:id==="long"?1:id==="racer"?1:1;return id==="cargo"?.085:id==="cine"?.03:0};
+const fitFor=(id)=>{fitScale=id==="cine"?1.24:id==="cargo"?1.3:id==="long"?1.02:id==="racer"?.95:1;return id==="cargo"?.085:id==="cine"?.03:0};
 const PAINTS=[{name:"Графитовый карбон",hex:"#2b2f36"},{name:"Арктический белый",hex:"#e2e8f0"},{name:"Тактический оливковый",hex:"#4b5335"},{name:"Спасательный оранжевый",hex:"#ea580c"},{name:"Песочный пустынный",hex:"#c2a878"}];
 function dispose(){
  cancelAnimationFrame(frameId);frameId=0;
@@ -98,14 +98,14 @@ function change(){
    try{localStorage.setItem("skyward.droneColor."+active,color)}catch(error){console.warn("[Ангар] Сохранение цвета:",error)}
    palette.querySelectorAll(".skyward-paint").forEach(swatch=>{const chosen=swatch===button;swatch.classList.toggle("is-active",chosen);swatch.setAttribute("aria-pressed",String(chosen))});
    if(model){scene.remove(model.root);model.dispose()}
-   try{model=DroneFactory.createDroneMesh(active,color);baseLift=fitFor(active);model.root.position.y=baseLift;scene.add(model.root)}
+   try{model=DroneFactory.createDroneMesh(active,color);baseLift=fitFor(active);model.root.position.y=baseLift;if(active==="racer")model.root.scale.setScalar(1.28);scene.add(model.root)}
    catch(error){console.error("[Ангар] Не удалось сменить цвет:",error);model=DroneFactory.createDroneMesh("scout");scene.add(model.root)}
   });
   return button;
  }));
  try{localStorage.setItem("skyward.selectedDroneId",id)}catch(error){console.warn("[Ангар] Не удалось сохранить выбор:",error)}
  if(model){scene.remove(model.root);model.dispose();model=null}
- try{model=DroneFactory.createDroneMesh(id,selectedPaint);baseLift=fitFor(id);model.root.position.y=baseLift;scene.add(model.root)}
+ try{model=DroneFactory.createDroneMesh(id,selectedPaint);baseLift=fitFor(id);model.root.position.y=baseLift;if(id==="racer")model.root.scale.setScalar(1.28);scene.add(model.root)}
  catch(error){console.error("[Ангар] Ошибка создания модели:",error);
   try{model=DroneFactory.createDroneMesh("scout");baseLift=fitFor("scout");model.root.position.y=baseLift;scene.add(model.root)}
   catch(fallbackError){console.error("[Ангар] Ошибка резервной модели:",fallbackError);return}

@@ -1,107 +1,62 @@
 [
   {
-    "id": "moscow",
-    "lon": 37.6208,
-    "lat": 55.7539,
+    "id": "vyshnegorsk",
     "name": "Вышнегорск",
-    "area": "Площадь Восхождения"
+    "sector": "Сектор 01 · Квартал Восхождения",
+    "style": "capital"
   },
   {
-    "id": "saint-petersburg",
-    "lon": 30.3146,
-    "lat": 59.9398,
+    "id": "severodolsk",
     "name": "Северодольск",
-    "area": "Площадь Флагов"
+    "sector": "Сектор 02 · Северная Гавань",
+    "style": "harbor"
   },
   {
-    "id": "kazan",
-    "lon": 49.1064,
-    "lat": 55.7986,
+    "id": "zlatogorye",
     "name": "Златогорье",
-    "area": "Белая Крепость"
+    "sector": "Сектор 03 · Белая Крепость",
+    "style": "fortress"
   },
   {
-    "id": "sochi",
-    "lon": 39.7231,
-    "lat": 43.5855,
+    "id": "teploberezhye",
     "name": "Теплобережье",
-    "area": "Южная Гавань"
+    "sector": "Сектор 04 · Южная Гавань",
+    "style": "resort"
   },
   {
-    "id": "nizhny-novgorod",
-    "lon": 44.0059,
-    "lat": 56.3269,
+    "id": "krutolozhye",
     "name": "Крутоложье",
-    "area": "Старая Крепость"
+    "sector": "Сектор 05 · Старая Крепость",
+    "style": "fortress"
   },
   {
-    "id": "vladivostok",
-    "lon": 131.8855,
-    "lat": 43.1155,
+    "id": "vostochnomorsk",
     "name": "Восточноморск",
-    "area": "Утёсный Мост"
+    "sector": "Сектор 06 · Утёсный Мост",
+    "style": "coast"
   },
   {
-    "id": "yekaterinburg",
-    "lon": 60.6057,
-    "lat": 56.8389,
+    "id": "rudnogorsk",
     "name": "Рудногорск",
-    "area": "Старая Плотина"
+    "sector": "Сектор 07 · Старая Плотина",
+    "style": "industrial"
   },
   {
-    "id": "baikal-olkhon",
-    "lon": 107.3397,
-    "lat": 53.2066,
-    "name": "Синее Озеро",
-    "area": "Остров Скал"
-  },
-  {
-    "id": "kamchatka",
-    "lon": 158.836,
-    "lat": 53.256,
-    "name": "Огненный Берег",
-    "area": "Бухта и Вулканы"
-  },
-  {
-    "id": "novosibirsk",
-    "lon": 82.9204,
-    "lat": 55.0302,
+    "id": "shirotogorsk",
     "name": "Широтогорск",
-    "area": "Главный Проспект"
+    "sector": "Сектор 08 · Главный Проспект",
+    "style": "capital"
   },
   {
-    "id": "kaliningrad",
-    "lon": 20.511,
-    "lat": 54.7065,
+    "id": "yantarnogorsk",
     "name": "Янтарногорск",
-    "area": "Старый Собор"
+    "sector": "Сектор 09 · Старый Собор",
+    "style": "historic"
   },
   {
-    "id": "murmansk",
-    "lon": 33.0749,
-    "lat": 68.9707,
+    "id": "polyarnaya-gavan",
     "name": "Полярная Гавань",
-    "area": "Северный Порт"
-  },
-  {
-    "id": "samara",
-    "lon": 50.1002,
-    "lat": 53.1959,
-    "name": "Волжск",
-    "area": "Речная Набережная"
-  },
-  {
-    "id": "volgograd",
-    "lon": 44.536,
-    "lat": 48.742,
-    "name": "Стальной Берег",
-    "area": "Курган Славы"
-  },
-  {
-    "id": "rostov-on-don",
-    "lon": 39.7203,
-    "lat": 47.2221,
-    "name": "Доноград",
-    "area": "Набережная Реки"
+    "sector": "Сектор 10 · Северный Порт",
+    "style": "polar"
   }
 ]

@@ -820,3 +820,46 @@
 }
 /* The global .paused class freezes the veil animation at opacity 0; pause must still show. */
 .stage .overlay:has(.pause-card){animation:none!important;opacity:1!important;visibility:visible!important;pointer-events:auto!important}
+/* Mobile hangar: keep the launch action reachable while the fleet list scrolls. */
+@container (max-width:600px){
+ .stage .sheet.page-drone .hangar{padding-bottom:88px!important}
+ .stage .sheet.page-drone .hangar .apply{position:sticky!important;bottom:0!important;z-index:12!important;margin-top:10px!important;box-shadow:0 -12px 26px rgba(3,10,18,.72)!important}
+ .stage .sheet.page-drone .hangar-view .hangar-tag{left:10px!important;bottom:12px!important;max-width:calc(100% - 196px)!important}
+}
+@container (max-width:600px){
+ .stage .sheet.page-drone .hangar-view .hangar-tag strong{font-size:15px!important;letter-spacing:.02em!important}
+ .stage .sheet.page-drone .hangar-view .hangar-tag span{font-size:10px!important}
+}
+/* Pause controller: stack the label above two equal mode buttons on phones. */
+@container (max-width:600px){
+ .stage .overlay .pause-card .assist{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:10px!important}
+ .stage .overlay .pause-card .assist>div:first-child{width:100%!important}
+ .stage .overlay .pause-card .control-types{display:flex!important;width:100%!important;gap:6px!important}
+ .stage .overlay .pause-card .control-types button{flex:1 1 0!important;min-width:0!important;padding:9px 8px!important;font-size:12px!important;white-space:nowrap!important}
+ .stage .overlay .pause-card .control-types button svg{width:16px!important;height:16px!important}
+}
+/* Portrait flight is supported by the compact HUD; do not block it. */
+@media (max-width:700px) and (orientation:portrait){
+ body.skyward-flying #skyward-rotate{display:none!important}
+}
+/* Portrait flight: keep both sticks clear of the telemetry bar and the top strip readable. */
+@container (max-width:600px){
+ .hud .pad{transform:translateY(-58px)!important}
+ .skyward-life-top{top:42px!important;right:8px!important;max-width:calc(100cqw - 16px)!important}
+ .hud .mission-strip{left:56px!important;right:8px!important;top:8px!important}
+ .hud .mission-strip strong{font-size:12px!important}
+}
+@container (max-width:600px){
+ .hud .act{transform:translateY(-94px)!important}
+ .hud .mission-strip{max-width:none!important}
+}
+@container (max-width:600px){
+ .hud .act>span,.hud .act>small,.hud .act .act-label{display:none!important}
+ .hud .mission-strip{width:auto!important;max-width:none!important}
+ .hud .mission-strip>div{max-width:none!important}
+ .hud .mission-strip strong{max-width:none!important;white-space:normal!important;line-height:1.15!important}
+}
+@container (max-width:600px){
+ .hud .act.a-gear em{display:none!important}
+ .hud .act .iris{width:38px!important;height:38px!important}
+}

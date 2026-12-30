@@ -1,0 +1,162 @@
+{
+  "schemaVersion": 3,
+  "world": "SKYWARD",
+  "language": "ru-RU",
+  "rating": {
+    "scope": "local",
+    "storage": "localStorage",
+    "remoteProvider": null
+  },
+  "locations": [
+    {
+      "id": "moscow",
+      "name": "Вышнегорск",
+      "sector": "Сектор 01 · Квартал Восхождения",
+      "landmarks": [
+        "Собор Восхождения",
+        "Башня Первого Света",
+        "Городской Музей",
+        "Мост Восхождения"
+      ],
+      "scene": {
+        "status": "built",
+        "source": "local-procedural-plan"
+      }
+    },
+    {
+      "id": "spb",
+      "name": "Северодольск",
+      "sector": "Сектор 02 · Северная Гавань",
+      "landmarks": [
+        "Адмиралтейская Игла",
+        "Дворцовая Площадь",
+        "Канальный Мост",
+        "Морской Форт"
+      ],
+      "scene": {
+        "status": "built",
+        "source": "local-procedural-plan"
+      }
+    },
+    {
+      "id": "kazan",
+      "name": "Златогорье",
+      "sector": "Сектор 03 · Белая Крепость",
+      "landmarks": [
+        "Белая Крепость",
+        "Минарет Золотого Света",
+        "Купеческий Двор",
+        "Соборная Башня"
+      ],
+      "scene": {
+        "status": "built",
+        "source": "local-procedural-plan"
+      }
+    },
+    {
+      "id": "sochi",
+      "name": "Теплобережье",
+      "sector": "Сектор 04 · Южная Гавань",
+      "landmarks": [
+        "Морской Вокзал",
+        "Маяк Тёплого Берега",
+        "Канатная Станция",
+        "Курортный Павильон"
+      ],
+      "scene": {
+        "status": "built",
+        "source": "local-procedural-plan"
+      }
+    },
+    {
+      "id": "nizhny",
+      "name": "Крутоложье",
+      "sector": "Сектор 05 · Старая Крепость",
+      "landmarks": [
+        "Крутоложский Кремль",
+        "Смотровая Башня",
+        "Стадион Волны",
+        "Речной Вокзал"
+      ],
+      "scene": {
+        "status": "built",
+        "source": "local-procedural-plan"
+      }
+    },
+    {
+      "id": "vladivostok",
+      "name": "Восточноморск",
+      "sector": "Сектор 06 · Утёсный Мост",
+      "landmarks": [
+        "Утёсный Мост",
+        "Маяк Восточной Гавани",
+        "Портовый Кран",
+        "Морская Батарея"
+      ],
+      "scene": {
+        "status": "built",
+        "source": "local-procedural-plan"
+      }
+    },
+    {
+      "id": "ekb",
+      "name": "Рудногорск",
+      "sector": "Сектор 07 · Старая Плотина",
+      "landmarks": [
+        "Старая Плотина",
+        "Рудная Башня",
+        "Заводской Двор",
+        "Дом Инженера"
+      ],
+      "scene": {
+        "status": "built",
+        "source": "local-procedural-plan"
+      }
+    },
+    {
+      "id": "novosibirsk",
+      "name": "Широтогорск",
+      "sector": "Сектор 08 · Главный Проспект",
+      "landmarks": [
+        "Оперный Дом",
+        "Радиобашня",
+        "Широтный Мост",
+        "Научный Квартал"
+      ],
+      "scene": {
+        "status": "built",
+        "source": "local-procedural-plan"
+      }
+    },
+    {
+      "id": "kaliningrad",
+      "name": "Янтарногорск",
+      "sector": "Сектор 09 · Старый Собор",
+      "landmarks": [
+        "Старый Собор",
+        "Янтарная Башня",
+        "Рыбный Порт",
+        "Городские Ворота"
+      ],
+      "scene": {
+        "status": "built",
+        "source": "local-procedural-plan"
+      }
+    },
+    {
+      "id": "murmansk",
+      "name": "Полярная Гавань",
+      "sector": "Сектор 10 · Северный Порт",
+      "landmarks": [
+        "Полярный Маяк",
+        "Портовый Док",
+        "Северный Мост",
+        "Станция Связи"
+      ],
+      "scene": {
+        "status": "built",
+        "source": "local-procedural-plan"
+      }
+    }
+  ]
+}
