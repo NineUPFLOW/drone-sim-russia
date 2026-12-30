@@ -17,6 +17,30 @@ export function createDroneMesh(droneId="scout",colorHex){
  const original=createOriginalDrone({scale:config.scale,accent});
  const root=original.root;root.name=config.name;
  const added=[],rotors=[];
+ // Broad, independent painted surfaces remain legible on every airframe.
+ // GeometryBuilder uses millimetres and converts them to metres at build().
+ const paint=new GeometryBuilder();
+ const hull=id==="racer"?[86,15,105]:id==="cargo"?[135,34,142]:id==="cine"?[123,30,125]:id==="long"?[78,37,177]:[100,30,126];
+ const centerY=id==="racer"?37:id==="long"?39:29;
+ paint.block(T.pearl,[0,centerY,0],hull,[0,0,0],Math.min(hull[1]*.45,12));
+ // Side fairings, nose cone and top deck are separate visible painted panels.
+ for(const side of [-1,1]){
+  paint.block(T.pearl,[side*(hull[0]*.39),centerY+5,-6],[hull[0]*.26,16,hull[2]*.7],[0,0,0],6);
+  paint.block(T.pearl,[side*(hull[0]*.23),centerY+17,10],[hull[0]*.27,5,hull[2]*.56],[0,0,0],3);
+ }
+ paint.block(T.pearl,[0,centerY+3,-hull[2]*.49],[hull[0]*.58,20,hull[2]*.24],[0,0,0],7);
+ // Motor-cap / arm-color bands make the finish visible from above.
+ const paintMotors=id==="cine"||id==="cargo"?8:4;
+ const armRadius=id==="long"?175:id==="cargo"?186:id==="cine"?178:143;
+ for(let j=0;j<paintMotors;j++){
+  const a=2*Math.PI*j/paintMotors+Math.PI/4,x=Math.cos(a)*armRadius,z=Math.sin(a)*armRadius;
+  paint.disc(T.pearl,[x,55,z],15,5,[-Math.PI/2,0,0],20);
+  paint.block(T.pearl,[x*.67,41,z*.67],[16,5,29],[0,-a,0],3);
+ }
+ const paintedMaterial=new MeshStandardMaterial({color:accent,vertexColors:false,metalness:.25,roughness:.35,side:2});
+ const paintedMesh=new Mesh(paint.build(),paintedMaterial);
+ paintedMesh.name="Aircraft paint — hull, fairings, nose and motor caps";
+ paintedMesh.castShadow=true;root.add(paintedMesh);added.push(paintedMesh);
  const structure=new GeometryBuilder(),details=new GeometryBuilder(),optics=new GeometryBuilder();
  const beam=(builder,material,start,end,width)=>{
    const {matrix,length}=beamTransform(start,end);
