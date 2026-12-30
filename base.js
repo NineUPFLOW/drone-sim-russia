@@ -69,7 +69,7 @@ const FLASH_APP_MEDIA_CAPTURE_CONTROL = "FLASH_APP_MEDIA_CAPTURE_CONTROL";
   fallbackWindow.__flashAppDreiAssetsFallbackInstalled = true;
   const HDRI_RAW_ROOT = "https://raw.githack.com/pmndrs/drei-assets/456060a26bbeb8fdf79326f224b6d99b8bcce736/hdri/";
   const CLOUD_RAW_URL = "https://rawcdn.githack.com/pmndrs/drei-assets/9225a9f1fbd449d9411125c2f419b843d0308c9f/cloud.png";
-  const CDN_ROOT = "https://render.lingguangobjects.com/p/yuyan/200031800009684345/drei-assets/";
+  const CDN_ROOT = "./assets/";
   const rewriteDreiAssetUrl = (url) => {
     if (url.startsWith(HDRI_RAW_ROOT)) {
       return `${CDN_ROOT}hdri/${url.slice(HDRI_RAW_ROOT.length)}`;
@@ -181,8 +181,8 @@ const isDev = (() => {
     return false;
   }
 })();
-const DEV_MOCK_IMAGE_URL = "https://gw.alipayobjects.com/render/p/yuyan/180023180034745799/assets/image.jpg";
-const DEV_MOCK_MUSIC_URL = "https://mdn.alipayobjects.com/asap_serivce/uri/file/as/yequ.hexin.mp3";
+const DEV_MOCK_IMAGE_URL = "https://example.com/mock-image.jpg";
+const DEV_MOCK_MUSIC_URL = "https://example.com/mock-audio.mp3";
 const normalizeDbRole = (role) => {
   return role === "MANAGER" ? "MANAGER" : "USER";
 };
@@ -203,16 +203,16 @@ const emitAgentRunStreamDeltaEvents = (delta, onEvent, resultPreviewState) => {
   for (const line of lines) {
     const event = safeJsonParse(line);
     if (!isRecordValue(event)) {
-      throw new Error("agentRunStream 返回了非法流式事件");
+      throw new Error("agentRunStream получено недопустимое стрим-событие");
     }
     const eventType = toStringValue(event.type);
     if (!isAgentRunEventType(eventType)) {
-      throw new Error("agentRunStream 返回了非法流式事件");
+      throw new Error("agentRunStream получено недопустимое стрим-событие");
     }
     if (eventType === "agent_result_delta") {
       const data = event.data;
       if (!isRecordValue(data) || typeof data.delta !== "string") {
-        throw new Error("agentRunStream 返回了非法流式事件");
+        throw new Error("agentRunStream получено недопустимое стрим-событие");
       }
       resultPreviewState.text += data.delta;
       onEvent == null ? void 0 : onEvent(__spreadProps(__spreadValues({}, event), { type: eventType, data: { text: resultPreviewState.text } }));
@@ -243,7 +243,7 @@ const buildAppShellRuntimeMilestonePayload = (type) => ({
     try {
       window.parent.postMessage(buildAppShellRuntimeMilestonePayload(FLASH_APP_DOM_CONTENT_LOADED), "*");
     } catch (error) {
-      console.log("[FLASH APP] 通知 app-shell DOMContentLoaded 失败", error);
+      console.log("[FLASH APP] не удалось уведомить app-shell о DOMContentLoaded", error);
     }
   };
   if (document.readyState === "loading") {
@@ -293,13 +293,13 @@ const buildAppShellRuntimeMilestonePayload = (type) => ({
     };
     try {
       window.parent.postMessage(payload, "*");
-      console.log("[FLASH APP] input/textarea focus rect 已发送到 app-shell", payload);
+      console.log("[FLASH APP] input/textarea focus rect отправлено в app-shell", payload);
     } catch (error) {
-      console.log("[FLASH APP] input/textarea focus rect 发送失败", error);
+      console.log("[FLASH APP] input/textarea focus rect ошибка отправки", error);
     }
   };
   document.addEventListener("focusin", handleFocusIn, true);
-  console.log("[FLASH APP] input/textarea focus rect 监听已初始化");
+  console.log("[FLASH APP] input/textarea focus rect слушатель инициализирован");
 })();
 const toRecordValue = (value) => {
   return typeof value === "object" && value !== null && !Array.isArray(value) ? value : {};
@@ -357,7 +357,7 @@ const buildLingguangAiChatResultFromContent = (content, responseFormat, traceId)
   if (responseType === "json_object" || responseType === "json_schema") {
     const parsed = safeJsonParse(stripJsonFence(content));
     if (parsed === null || responseType === "json_object" && !isRecordValue(parsed)) {
-      throw new Error("AI 返回内容不是合法 JSON");
+      throw new Error("AI ответ не является корректным JSON");
     }
     result.data = parsed;
   }
@@ -467,7 +467,7 @@ const normalizeServiceBody = (body) => {
   if (body instanceof URLSearchParams) {
     return body.toString();
   }
-  throw new Error("lingguang.service.fetch 目前仅支持 string / URLSearchParams body");
+  throw new Error("lingguang.service.fetch пока поддерживаются только string / URLSearchParams body");
 };
 const normalizeServiceRequest = (input, init = {}) => {
   var _a, _b, _c, _d;
@@ -480,7 +480,7 @@ const normalizeServiceRequest = (input, init = {}) => {
     });
   }
   if (typeof input !== "string" && !(input instanceof URL)) {
-    throw new Error("lingguang.service.fetch 仅支持 string / URL / Request 输入");
+    throw new Error("lingguang.service.fetch поддерживаются только string / URL / Request");
   }
   const url = input instanceof URL ? input : new URL(input);
   const method = toStringValue(init.method, "GET").toUpperCase();
@@ -536,12 +536,12 @@ const applyFlashAppAudioMute = (muted) => {
 const stopAsr = () => {
   const asrCallbacks = flashWindow._asrCallbacks;
   if (!asrCallbacks || asrCallbacks.size === 0) {
-    console.log("[FLASH APP] stopAsr: 没有活跃的识别会话");
+    console.log("[FLASH APP] stopAsr: нет активной сессии распознавания");
     return;
   }
   const sessionId = asrCallbacks.keys().next().value;
   if (!sessionId) {
-    console.log("[FLASH APP] stopAsr: sessionId 为空");
+    console.log("[FLASH APP] stopAsr: sessionId пусто");
     return;
   }
   const callbacks = asrCallbacks.get(sessionId);
@@ -640,12 +640,12 @@ const installLocalStorageBridge = () => {
         return bridgeStorage;
       }
     });
-    console.log("[FLASH APP] localStorage bridge 已安装到 window.localStorage", {
+    console.log("[FLASH APP] localStorage bridge установлено в window.localStorage", {
       mode: config.mode,
       storageNamespace: config.storageNamespace
     });
   } catch (error) {
-    console.log("[FLASH APP] 安装 window.localStorage bridge 失败，使用 __bridgeLocalStorage 兜底", error);
+    console.log("[FLASH APP] не удалось установить bridge window.localStorage, используем __bridgeLocalStorage фолбэк", error);
   }
   try {
     if (typeof Storage !== "undefined" && Storage.prototype) {
@@ -666,7 +666,7 @@ const installLocalStorageBridge = () => {
       };
     }
   } catch (error) {
-    console.log("[FLASH APP] patch Storage.prototype 失败，忽略兜底逻辑", error);
+    console.log("[FLASH APP] patch Storage.prototype сбой, фолбэк пропущен", error);
   }
 };
 installLocalStorageBridge();
@@ -679,9 +679,9 @@ window.addEventListener("message", (event) => {
   if (eventData.type === "FLASH_APP_LOCALSTORAGE_ACK") {
     const requestId = toStringValue(eventData.requestId);
     if (eventData.success === true) {
-      console.log("[FLASH APP] localStorage bridge 持久化成功", requestId);
+      console.log("[FLASH APP] localStorage bridge сохранено", requestId);
     } else {
-      console.log("[FLASH APP] localStorage bridge 持久化失败", {
+      console.log("[FLASH APP] localStorage bridge ошибка сохранения", {
         requestId,
         message: toStringValue(eventData.message, "persist failed")
       });
@@ -693,41 +693,41 @@ window.addEventListener("message", (event) => {
     const payload = eventData.payload;
     const callbackInfo = pendingStreamCallbacks.get(id);
     if (!callbackInfo) {
-      console.log("[FLASH APP] API_STREAM 未找到对应的回调", id);
+      console.log("[FLASH APP] API_STREAM колбэк не найден", id);
       return;
     }
     try {
       const payloadRecord = toRecordValue(payload);
       callbackInfo.onText(payloadRecord);
     } catch (e) {
-      console.log("[FLASH APP] API_STREAM 回调执行失败", e);
+      console.log("[FLASH APP] API_STREAM ошибка выполнения колбэка", e);
     }
     return;
   }
   if (eventData.type === "API_STREAM_ERROR") {
     const id = toStringValue(eventData.id);
-    const error = toStringValue(eventData.error, "流式响应失败");
+    const error = toStringValue(eventData.error, "ошибка стрим-ответа");
     const code = toStringValue(eventData.code) || void 0;
     const callbackInfo = pendingStreamCallbacks.get(id);
     if (!callbackInfo) {
-      console.log("[FLASH APP] API_STREAM_ERROR 未找到对应的回调", id);
+      console.log("[FLASH APP] API_STREAM_ERROR колбэк не найден", id);
       return;
     }
     try {
       (_a = callbackInfo.onError) == null ? void 0 : _a.call(callbackInfo, { message: error, code });
     } catch (e) {
-      console.log("[FLASH APP] API_STREAM_ERROR 回调执行失败", e);
+      console.log("[FLASH APP] API_STREAM_ERROR ошибка выполнения колбэка", e);
     }
     return;
   }
   if (eventData.type === "API_CALLBACK") {
     const id = toStringValue(eventData.id);
     const success = eventData.success === true;
-    const message = toStringValue(eventData.message, "API 调用失败");
+    const message = toStringValue(eventData.message, "API ошибка вызова");
     const payload = eventData.payload;
     const pendingCall = pendingApiCalls.get(id);
     if (!pendingCall) {
-      console.log("[FLASH APP] API_CALLBACK 未找到对应的回调", id);
+      console.log("[FLASH APP] API_CALLBACK колбэк не найден", id);
       return;
     }
     pendingApiCalls.delete(id);
@@ -762,7 +762,7 @@ const setDevStorageItem = (key, value) => {
     window.localStorage.setItem(key, serialized === void 0 ? "null" : serialized);
     return true;
   } catch (e) {
-    console.log("[FLASH APP][DEV MOCK] lingguang.storage.setItem 失败", e);
+    console.log("[FLASH APP][DEV MOCK] lingguang.storage.setItem ошибка", e);
     return false;
   }
 };
@@ -774,7 +774,7 @@ const getDevStorageItem = (key) => {
     }
     return JSON.parse(serialized);
   } catch (e) {
-    console.log("[FLASH APP][DEV MOCK] lingguang.storage.getItem 失败", e);
+    console.log("[FLASH APP][DEV MOCK] lingguang.storage.getItem ошибка", e);
     return null;
   }
 };
@@ -783,7 +783,7 @@ const removeDevStorageItem = (key) => {
     window.localStorage.removeItem(key);
     return true;
   } catch (e) {
-    console.log("[FLASH APP][DEV MOCK] lingguang.storage.removeItem 失败", e);
+    console.log("[FLASH APP][DEV MOCK] lingguang.storage.removeItem ошибка", e);
     return false;
   }
 };
@@ -792,7 +792,7 @@ const clearDevStorage = () => {
     window.localStorage.clear();
     return true;
   } catch (e) {
-    console.log("[FLASH APP][DEV MOCK] lingguang.storage.clear 失败", e);
+    console.log("[FLASH APP][DEV MOCK] lingguang.storage.clear ошибка", e);
     return false;
   }
 };
@@ -836,7 +836,7 @@ const resolveDevMockResponse = (action, payload, isStream) => {
       if (isStream) {
         return void 0;
       }
-      return '<div style="padding:16px;color:#666;">开发环境 mock：explore 暂不可用</div>';
+      return '<div style="padding:16px;color:#666;">dev-mock: explore недоступен</div>';
     case "lingguang.service.request":
       return {
         status: 503,
@@ -845,7 +845,7 @@ const resolveDevMockResponse = (action, payload, isStream) => {
         },
         body: JSON.stringify({
           code: "FLASH_APP_SERVICE_UNAVAILABLE_IN_DEV",
-          message: "当前预览环境不提供应用私有服务能力，请在真实运行环境联调"
+          message: "в среде предпросмотра приватные сервисы приложения недоступны"
         })
       };
     case "lingguang.storybook":
@@ -960,15 +960,15 @@ const resolveDevMockResponse = (action, payload, isStream) => {
     case "lingguang.ai.imageGeneration":
       return { url: DEV_MOCK_IMAGE_URL };
     case "lingguang.ai.vllm":
-      return { content: "这是一张图片的描述内容（开发环境模拟数据）" };
+      return { content: "описание изображения (dev-заглушка)" };
     case "lingguang.ai.chat": {
       const params = toRecordValue(payload.params);
       const messages = Array.isArray(params.messages) ? params.messages : [];
       const lastMessage = toRecordValue(messages[messages.length - 1]);
       const responseFormat = params.responseFormat;
-      const mockContent = `这是开发环境的 mock AI chat 响应。
+      const mockContent = `mock-ответ AI chat в dev-среде。
 
-用户消息：${toStringValue(lastMessage.content)}`;
+сообщение пользователя:${toStringValue(lastMessage.content)}`;
       const content = buildDevAiChatContent(mockContent, responseFormat);
       return buildLingguangAiChatResultFromContent(content, responseFormat);
     }
@@ -1056,11 +1056,11 @@ const resolveDevMockResponse = (action, payload, isStream) => {
       }
       const formattedSystemPrompt = toPrimitiveString(systemPrompt);
       return {
-        content: `这是开发环境的 mock LLM 响应。
+        content: `mock-ответ LLM в dev-среде。
 
-用户消息：${prompt}${formattedSystemPrompt ? `
+сообщение пользователя:${prompt}${formattedSystemPrompt ? `
 
-系统提示：${formattedSystemPrompt}` : ""}`
+системный промпт:${formattedSystemPrompt}` : ""}`
       };
     }
     default:
@@ -1089,7 +1089,7 @@ const callApi = async (action, payload, options = {}) => {
     action,
     payload
   };
-  console.log("[FLASH APP] 发起 API 调用:", JSON.stringify(message, null, 2));
+  console.log("[FLASH APP] исходящий вызов API:", JSON.stringify(message, null, 2));
   window.parent.postMessage(message, "*");
   return new Promise((resolve, reject) => {
     let settled = false;
@@ -1282,7 +1282,7 @@ const installMediaCaptureLifecycleHooks = () => {
       }
     }
   } catch (error) {
-    console.log("[FLASH APP] 安装 MediaStream 生命周期托管失败", error);
+    console.log("[FLASH APP] не удалось установить хуки жизненного цикла MediaStream", error);
   }
 };
 const parseMediaCaptureOptions = (value) => {
@@ -1361,9 +1361,9 @@ const installGetUserMediaAuthorizeHook = () => {
       value: authorizedGetUserMedia
     });
     mediaDevices.__flashAppGetUserMediaPatched = true;
-    console.log("[FLASH APP] navigator.mediaDevices.getUserMedia 已接入 API 授权");
+    console.log("[FLASH APP] navigator.mediaDevices.getUserMedia авторизация API подключена");
   } catch (error) {
-    console.log("[FLASH APP] navigator.mediaDevices.getUserMedia 授权接入失败", error);
+    console.log("[FLASH APP] navigator.mediaDevices.getUserMedia не удалось подключить авторизацию", error);
   }
 };
 installGetUserMediaAuthorizeHook();
@@ -1389,7 +1389,7 @@ const callApiStream = async (action, payload, options) => {
     action,
     payload
   };
-  console.log("[FLASH APP] 发起 API 调用(流式):", JSON.stringify(message, null, 2));
+  console.log("[FLASH APP] исходящий вызов API(стрим):", JSON.stringify(message, null, 2));
   window.parent.postMessage(message, "*");
   return new Promise((resolve, reject) => {
     let settled = false;
@@ -1557,11 +1557,11 @@ window.lingguang = {
       return callApi("lingguang.data.getPreciousMetalPrice", { params: options || {} });
     },
     /**
-     * 渐进式探索 API - 根据查询生成流式 HTML 内容
-     * @param query - 查询内容，必须包含完整上下文
-     * @param currentHTML - 当前显示的 HTML，用于主题检测和上下文理解
-     * @param onStreamChunk - 流式回调，接收累积的 HTML 内容
-     * @returns Promise<string | null> - 使用流式回调时返回 null，否则返回完整 HTML
+     * пошаговый explore API — генерирует HTML по запросу
+     * @param query - запрос, обязателен полный контекст
+     * @param currentHTML - текущий HTML для определения темы и контекста
+     * @param onStreamChunk - стрим-колбэк получает накопленный HTML
+     * @returns Promise<string | null> - со стрим-колбэком вернёт null, иначе полный HTML
      */
     explore: async (query, currentHTML, onStreamChunk) => {
       if (!query) {
@@ -1623,33 +1623,33 @@ window.lingguang = {
   },
   ai: {
     /**
-     * AI图像生成能力，根据文本描述生成指定尺寸的图像
-     * @param {Object} params - 请求参数对象
-     * @param {string} [params.model] - 指定模型名称，不传时由服务端选择默认模型
-     * @param {string} params.query - 图像生成的文本描述
-     * @param {number} params.width - 生成图像的宽度（像素）
-     * @param {number} params.height - 生成图像的高度（像素）
-     * @returns {Promise<{url: string}>} 成功时返回包含图像 URL 的对象
+     * AIгенерация изображений по текстовому описанию с заданным размером
+     * @param {Object} params - объект параметров запроса
+     * @param {string} [params.model] - имя модели; без него сервер выберет модель по умолчанию
+     * @param {string} params.query - текстовое описание для генерации изображения
+     * @param {number} params.width - ширина изображения (пиксели)
+     * @param {number} params.height - высота изображения (пиксели)
+     * @returns {Promise<{url: string}>} при успехе возвращает объект с URL изображения
      */
     imageGeneration: async (params) => {
       return callApi("lingguang.ai.imageGeneration", { params });
     },
     /**
-     * 多模态理解能力的大语言模型，主要用于图像理解，支持图像和文本的混合输入
-     * @param {Object} params - 请求参数对象
-     * @param {Array<{type: 'image'|'text', content: string}>} params.content - 内容数组，可包含图像和文本
-     * @returns {Promise<{content: string}>} 成功时返回包含模型理解结果的对象
+     * мультимодальная модель для понимания изображений и текста
+     * @param {Object} params - объект параметров запроса
+     * @param {Array<{type: 'image'|'text', content: string}>} params.content - массив контента, может включать изображения и текст
+     * @returns {Promise<{content: string}>} при успехе возвращает объект с результатом модели
      */
     vllm: async (params) => {
       return callApi("lingguang.ai.vllm", { params });
     },
     /**
-     * AI音乐生成能力，根据文本描述生成音乐，支持纯音乐和带歌词的歌曲生成
-     * @param {Object} params - 请求参数对象
-     * @param {string} params.prompt - 音乐风格描述（英文）
-     * @param {string} [params.lyrics=''] - 歌词内容，空字符串表示纯音乐
-     * @param {number} [params.duration=30] - 音乐时长（秒），范围 30-240，默认 30
-     * @returns {Promise<{url: string, duration?: number}>} 成功时返回包含音乐 URL 的对象
+     * AIгенерация музыки по описанию, с вокалом или без
+     * @param {Object} params - объект параметров запроса
+     * @param {string} params.prompt - описание стиля музыки (на английском)
+     * @param {string} [params.lyrics=''] - текст песни; пустая строка — инструментал
+     * @param {number} [params.duration=30] - длительность музыки (сек), 30-240, по умолчанию 30
+     * @returns {Promise<{url: string, duration?: number}>} при успехе возвращает объект с URL музыки
      */
     musicGeneration: async (params) => {
       return callApi("lingguang.ai.musicGeneration", { params });
@@ -1668,9 +1668,9 @@ window.lingguang = {
       const _a = options, { signal, onEvent } = _a, params = __objRest(_a, ["signal", "onEvent"]);
       if (isDev) {
         const lastMessage = options.messages[options.messages.length - 1];
-        const mockContent = `这是开发环境的 mock AI streamChat 响应。
+        const mockContent = `mock-ответ AI streamChat в dev-среде。
 
-用户消息：${(lastMessage == null ? void 0 : lastMessage.content) || ""}`;
+сообщение пользователя:${(lastMessage == null ? void 0 : lastMessage.content) || ""}`;
         const content = buildDevAiChatContent(mockContent, options.responseFormat);
         const result = buildLingguangAiChatResultFromContent(content, options.responseFormat);
         onEvent == null ? void 0 : onEvent({ type: "text_delta", delta: content, text: content });
@@ -1706,20 +1706,20 @@ window.lingguang = {
       } catch (error) {
         onEvent == null ? void 0 : onEvent({
           type: "error",
-          message: error instanceof Error ? error.message : "AI 调用失败"
+          message: error instanceof Error ? error.message : "AI ошибка вызова"
         });
         throw error;
       }
     },
     /**
-     * AI 流式文本生成能力，支持实时返回片段用于 UI 流式渲染
-     * @param {Object} options - 请求参数对象
-     * @param {string} options.prompt - 用户输入
-     * @param {string} [options.systemPrompt] - 系统提示词（可选）
-     * @param {(payload: {delta: string; text: string; isFinal?: boolean}) => void} options.onText - 流式文本回调
-     * @param {(err: {message: string; code?: string}) => void} [options.onError] - 错误回调（可选）
-     * @param {AbortSignal} [options.signal] - 取消控制（可选）
-     * @returns {Promise<void>} 成功时返回 Promise
+     * AI стрим-генерация текста с выдачей фрагментов в реальном времени
+     * @param {Object} options - объект параметров запроса
+     * @param {string} options.prompt - ввод пользователя
+     * @param {string} [options.systemPrompt] - системный промпт (опционально)
+     * @param {(payload: {delta: string; text: string; isFinal?: boolean}) => void} options.onText - колбэк стрим-текста
+     * @param {(err: {message: string; code?: string}) => void} [options.onError] - колбэк ошибки (опционально)
+     * @param {AbortSignal} [options.signal] - управление отменой (опционально)
+     * @returns {Promise<void>} при успехе возвращает Promise
      */
     llmStream: async (options) => {
       if (!options || !options.prompt) {
@@ -1732,14 +1732,14 @@ window.lingguang = {
       return callApiStream("lingguang.ai.llmStream", { prompt, systemPrompt }, { signal, onText, onError });
     },
     /**
-     * Agentic 流式生成（搜索 + LLM），通过 agentic_fr_agent 处理
-     * @param {object} options - 请求参数
-     * @param {string} options.prompt - 用户输入
-     * @param {string} [options.systemPrompt] - 系统提示词（可选）
-     * @param {function} options.onText - 流式文本回调（必需）
-     * @param {function} [options.onError] - 错误回调（可选）
-     * @param {AbortSignal} [options.signal] - 取消控制（可选）
-     * @returns {Promise<void>} 成功时返回 Promise
+     * Agentic стрим-генерация (поиск + LLM），через agentic_fr_agent обработка
+     * @param {object} options - параметры запроса
+     * @param {string} options.prompt - ввод пользователя
+     * @param {string} [options.systemPrompt] - системный промпт (опционально)
+     * @param {function} options.onText - колбэк стрим-текста (обязателен)
+     * @param {function} [options.onError] - колбэк ошибки (опционально)
+     * @param {AbortSignal} [options.signal] - управление отменой (опционально)
+     * @returns {Promise<void>} при успехе возвращает Promise
      */
     agenticStream: async (options) => {
       if (!options || !options.prompt) {
@@ -1777,7 +1777,7 @@ window.lingguang = {
       if (isDev) {
         const result = {
           success: true,
-          message: "开发环境 mock agentRunStream 响应",
+          message: "mock-ответ agentRunStream в dev-среде",
           result: {}
         };
         onEvent == null ? void 0 : onEvent({ type: "agent_result", data: result });
@@ -1806,7 +1806,7 @@ window.lingguang = {
       } catch (error) {
         onEvent == null ? void 0 : onEvent({
           type: "agent_error",
-          message: error instanceof Error ? error.message : "Agent 执行失败"
+          message: error instanceof Error ? error.message : "Agent ошибка выполнения"
         });
         throw error;
       }
@@ -1957,7 +1957,7 @@ window.lingguang = {
         onError: options.onError,
         onEnd: options.onEnd
       });
-      console.log("[FLASH APP] 存储回调函数，用于接收 ASR 结果事件", sessionId);
+      console.log("[FLASH APP] хранилище колбэков для событий ASR", sessionId);
       try {
         console.log("[FLASH APP] before await callApi lingguang.asr.start", sessionId);
         await callApi("lingguang.asr.start", {
@@ -1970,30 +1970,30 @@ window.lingguang = {
         });
         console.log("[FLASH APP] after await callApi lingguang.asr.start", sessionId);
       } catch (error) {
-        console.log("[FLASH APP] callApi lingguang.asr.start 异常", sessionId);
+        console.log("[FLASH APP] callApi lingguang.asr.start сбой", sessionId);
         if (flashWindow._asrCallbacks) {
           flashWindow._asrCallbacks.delete(sessionId);
         }
         const asrError = {
           error: "unknown",
-          message: getErrorMessage(error, "启动识别失败"),
+          message: getErrorMessage(error, "не удалось запустить распознавание"),
           code: getErrorCode(error)
         };
         const errorMsg = getErrorMessage(error, "").toLowerCase();
-        if (errorMsg.includes("permission") || errorMsg.includes("权限")) {
+        if (errorMsg.includes("permission") || errorMsg.includes("права")) {
           asrError.error = "not-allowed";
-        } else if (errorMsg.includes("device") || errorMsg.includes("设备")) {
+        } else if (errorMsg.includes("device") || errorMsg.includes("устройство")) {
           asrError.error = "audio-capture";
-        } else if (errorMsg.includes("network") || errorMsg.includes("网络")) {
+        } else if (errorMsg.includes("network") || errorMsg.includes("сеть")) {
           asrError.error = "network";
         }
-        throw new Error((_a = asrError.message) != null ? _a : "启动识别失败");
+        throw new Error((_a = asrError.message) != null ? _a : "не удалось запустить распознавание");
       }
     },
     stop: async () => {
       const asrCallbacks = flashWindow._asrCallbacks;
       if (!asrCallbacks || asrCallbacks.size === 0) {
-        console.log("[FLASH APP] ASR stop: 没有活跃的识别会话");
+        console.log("[FLASH APP] ASR stop: нет активной сессии распознавания");
         return;
       }
       const sessionId = asrCallbacks.keys().next().value;
@@ -2009,7 +2009,7 @@ window.lingguang = {
     abort: async () => {
       const asrCallbacks = flashWindow._asrCallbacks;
       if (!asrCallbacks || asrCallbacks.size === 0) {
-        console.log("[FLASH APP] ASR abort: 没有活跃的识别会话");
+        console.log("[FLASH APP] ASR abort: нет активной сессии распознавания");
         return;
       }
       const sessionId = asrCallbacks.keys().next().value;
@@ -2048,7 +2048,7 @@ const initializeCurrentRole = () => {
   window.currentRoleReady = window.lingguang.db.role().then((result) => {
     return syncCurrentRole(result.role);
   }).catch((error) => {
-    console.log("[FLASH APP] 初始化 DB 角色失败，按 USER 处理", error);
+    console.log("[FLASH APP] не удалось получить роль DB, считаем USER", error);
     return syncCurrentRole("USER");
   });
   return window.currentRoleReady;
@@ -2084,17 +2084,17 @@ window.__instrumentedCatchMonitor = (e) => {
         "*"
       );
     } catch (error) {
-      console.log("[FLASH APP][INSTRUMENTED_CATCH] 自动修复消息发送失败", error);
+      console.log("[FLASH APP][INSTRUMENTED_CATCH] ошибка отправки автофикса", error);
     }
   }
   try {
     void window.lingguang.monitor.event({
       rawLog: JSON.stringify(logData)
     }).catch((error) => {
-      console.log("[FLASH APP][INSTRUMENTED_CATCH] 上报失败", error);
+      console.log("[FLASH APP][INSTRUMENTED_CATCH] ошибка отправки отчёта", error);
     });
   } catch (error) {
-    console.log("[FLASH APP][INSTRUMENTED_CATCH] 上报异常", error);
+    console.log("[FLASH APP][INSTRUMENTED_CATCH] сбой отправки отчёта", error);
   }
 };
 const asyncAlertWindow = window;
@@ -2102,7 +2102,7 @@ asyncAlertWindow.alert = async (message) => {
   try {
     await callApi("lingguang.alert", { options: { message } });
   } catch (e) {
-    console.log("[FLASH APP] alert 失败", e);
+    console.log("[FLASH APP] alert ошибка", e);
   }
 };
 const getCandyJarCallbacks = () => {
@@ -2138,7 +2138,7 @@ if (!window.CandyJar) {
       };
       const timeoutId = setTimeout(() => {
         if (callbackMap[callId]) {
-          console.log("[FLASH APP] CandyJar 调用超时:", method, action);
+          console.log("[FLASH APP] CandyJar таймаут вызова:", method, action);
           delete callbackMap[callId];
           if (errorCallback && typeof errorCallback === "function") {
             errorCallback(new Error("CandyJar call timeout"));
@@ -2152,7 +2152,7 @@ if (!window.CandyJar) {
         action,
         params
       };
-      console.log("[FLASH APP] 子iframe向主iframe发送消息:", JSON.stringify(message, null, 2));
+      console.log("[FLASH APP] дочерний iframe шлёт сообщение родительскому:", JSON.stringify(message, null, 2));
       window.parent.postMessage(message, "*");
     }
   };
@@ -2168,17 +2168,17 @@ if (!window.CandyJar) {
       const promiseData = callId ? callbackMap == null ? void 0 : callbackMap[callId] : void 0;
       if (promiseData) {
         if (success) {
-          console.log("[FLASH APP] CandyJar 调用成功:", callId, result);
+          console.log("[FLASH APP] CandyJar вызов успешен:", callId, result);
           promiseData.resolve(result);
         } else {
-          console.log("[FLASH APP] CandyJar 调用失败:", callId, errorMessage);
+          console.log("[FLASH APP] CandyJar ошибка вызова:", callId, errorMessage);
           promiseData.reject(new Error(errorMessage));
         }
         if (callbackMap && callId) {
           delete callbackMap[callId];
         }
       } else {
-        console.log("[FLASH APP] 未找到对应的回调处理器（可能已经释放） for callId:", callId);
+        console.log("[FLASH APP] обработчик не найден (возможно, освобождён) для callId:", callId);
       }
     }
     if (messageData.type === "CANDYJAR_EVENT") {
@@ -2187,7 +2187,7 @@ if (!window.CandyJar) {
       if (!eventType) {
         return;
       }
-      console.log("[FLASH APP] 接收到" + eventType + "类型的事件转发，数据:" + JSON.stringify(eventData, null, 2));
+      console.log("[FLASH APP] получено" + eventType + "пересылка события типа, данные:" + JSON.stringify(eventData, null, 2));
       if (eventType === "CandyJar.WebContainer.VisibilityChange") {
         const visibilityState = toVisibilityState(eventData.visibilityState);
         const avGuard = flashWindow.__AV_GUARD__;
@@ -2199,7 +2199,7 @@ if (!window.CandyJar) {
       }
       const customEvent = new CustomEvent(eventType, {
         detail: eventData,
-        // 直接传递序列化的事件数据
+        // передаёт сериализованные данные события напрямую
         bubbles: true,
         cancelable: true
       });
@@ -2251,7 +2251,7 @@ if (!window.CandyJar) {
             try {
               callback(reading);
             } catch (e) {
-              console.log("[FLASH APP] 陀螺仪回调执行失败:", e);
+              console.log("[FLASH APP] ошибка колбэка гироскопа:", e);
             }
           });
         }
@@ -2268,7 +2268,7 @@ if (!window.CandyJar) {
             try {
               callback(reading);
             } catch (e) {
-              console.log("[FLASH APP] 加速度回调执行失败:", e);
+              console.log("[FLASH APP] ошибка колбэка акселерометра:", e);
             }
           });
         }
@@ -2283,7 +2283,7 @@ if (!window.CandyJar) {
             try {
               callback(reading);
             } catch (e) {
-              console.log("[FLASH APP] 罗盘回调执行失败:", e);
+              console.log("[FLASH APP] ошибка колбэка компаса:", e);
             }
           });
         }
@@ -2300,7 +2300,7 @@ if (!window.CandyJar) {
             try {
               callback(reading);
             } catch (e) {
-              console.log("[FLASH APP] 设备方向回调执行失败:", e);
+              console.log("[FLASH APP] ошибка колбэка ориентации устройства:", e);
             }
           });
         }
@@ -2310,7 +2310,7 @@ if (!window.CandyJar) {
         if (asrCallbacks) {
           const sessionId = toStringValue(eventData.id);
           if (!sessionId) {
-            console.log("[FLASH APP] ASR OnResult 事件缺少 sessionId");
+            console.log("[FLASH APP] ASR OnResult в событии нет sessionId");
             window.document.dispatchEvent(customEvent);
             return;
           }
@@ -2323,28 +2323,28 @@ if (!window.CandyJar) {
             if (errorCode2 && errorCode2 !== "0" && errorCode2 !== "38") {
               const asrError = {
                 error: "unknown",
-                message: "识别过程出错",
+                message: "ошибка распознавания",
                 fatal: true,
                 sessionId,
                 code: errorCode2
               };
               if (errorCode2 === "40") {
                 asrError.error = "no-speech";
-                asrError.message = "未检测到语音，录音已终止";
+                asrError.message = "речь не обнаружена, запись остановлена";
               }
               try {
                 if (callbacks.onError) {
                   callbacks.onError(asrError);
                 }
               } catch (e) {
-                console.log("[FLASH APP] ASR onError 回调执行失败:", e);
+                console.log("[FLASH APP] ASR onError ошибка выполнения колбэка:", e);
               }
               try {
                 if (callbacks.onEnd) {
                   callbacks.onEnd("error", sessionId);
                 }
               } catch (e) {
-                console.log("[FLASH APP] ASR onEnd 回调执行失败:", e);
+                console.log("[FLASH APP] ASR onEnd ошибка выполнения колбэка:", e);
               }
               asrCallbacks.delete(sessionId);
               return;
@@ -2357,7 +2357,7 @@ if (!window.CandyJar) {
                   isFinal
                 });
               } catch (e) {
-                console.log("[FLASH APP] ASR onText 回调执行失败:", e);
+                console.log("[FLASH APP] ASR onText ошибка выполнения колбэка:", e);
               }
             }
             if (isFinal || speechState2 === "cancel") {
@@ -2366,19 +2366,19 @@ if (!window.CandyJar) {
                   callbacks.onEnd("stop", sessionId);
                 }
               } catch (e) {
-                console.log("[FLASH APP] ASR onEnd 回调执行失败:", e);
+                console.log("[FLASH APP] ASR onEnd ошибка выполнения колбэка:", e);
               }
               asrCallbacks.delete(sessionId);
             }
           } else {
-            console.log("[FLASH APP] ASR OnResult 事件未找到对应的回调，sessionId:", sessionId);
+            console.log("[FLASH APP] ASR OnResult событие не нашло колбэк, sessionId:", sessionId);
           }
         }
       }
       window.document.dispatchEvent(customEvent);
     }
   });
-  console.log("[FLASH APP] iframe CandyJar 已初始化为 postMessage 通信");
+  console.log("[FLASH APP] iframe CandyJar инициализировано через postMessage");
 }
 (function() {
   let lastHeight = 0;
@@ -2396,7 +2396,7 @@ if (!window.CandyJar) {
         },
         "*"
       );
-      console.log("[FLASH APP] 发送高度信息:", height, "(上次:", lastHeight, ")");
+      console.log("[FLASH APP] отправка данных о высоте:", height, "(прошлый:", lastHeight, ")");
       lastHeight = height;
     }
   }
@@ -2460,7 +2460,7 @@ if (!window.CandyJar) {
       clearTimeout(stopTimer);
       stopTimer = null;
     }
-    console.log("[FLASH APP] canvas 检测窗口已结束");
+    console.log("[FLASH APP] canvas окно проверки завершено");
   }
   function notifyCanvasDetected() {
     if (hasNotified) {
@@ -2477,7 +2477,7 @@ if (!window.CandyJar) {
       },
       "*"
     );
-    console.log("[FLASH APP] 检测到 canvas，已通知上层");
+    console.log("[FLASH APP] обнаружен canvas, уведомили верхний уровень");
     stopDetection();
   }
   function checkCanvasPresence() {
@@ -2489,7 +2489,7 @@ if (!window.CandyJar) {
         notifyCanvasDetected();
       }
     } catch (e) {
-      console.log("[FLASH APP] canvas 检测失败", e);
+      console.log("[FLASH APP] canvas ошибка проверки", e);
     }
   }
   function scheduleCheck() {
@@ -2684,7 +2684,7 @@ window.addEventListener("message", function(event) {
   if (eventType === "DISABLE_DIRECT_SCROLL" || eventType === "ENABLE_DIRECT_SCROLL") {
     directScrollDisabled = eventType === "DISABLE_DIRECT_SCROLL";
     flashWindow.__directScrollDisabled = directScrollDisabled;
-    console.log("[FLASH APP] 直接滚动状态变更:", directScrollDisabled ? "已禁用" : "已启用");
+    console.log("[FLASH APP] прямое изменение состояния прокрутки:", directScrollDisabled ? "отключено" : "включено");
     if (directScrollDisabled) {
       document.documentElement.style.overflow = "hidden";
       document.body.style.overflow = "hidden";
@@ -2704,7 +2704,7 @@ window.addEventListener("message", function(event) {
     const behaviorRaw = toStringValue(eventData.behavior, "auto");
     const behavior = behaviorRaw === "smooth" ? "smooth" : "auto";
     if (percentage === void 0) {
-      console.log("[FLASH APP] 滚动控制：无效的 percentage 参数");
+      console.log("[FLASH APP] прокрутка: неверный percentage");
       return;
     }
     try {
@@ -2716,7 +2716,7 @@ window.addEventListener("message", function(event) {
           top: 0,
           behavior
         });
-        console.log("[FLASH APP] 滚动控制：内容无滚动条，已滚动到顶部");
+        console.log("[FLASH APP] прокрутка: скролла нет, уже наверху");
         return;
       }
       const maxScrollTop = scrollHeight - clientHeight;
@@ -2725,7 +2725,7 @@ window.addEventListener("message", function(event) {
           top: 0,
           behavior
         });
-        console.log("[FLASH APP] 滚动控制：maxScrollTop <= 0，已滚动到顶部");
+        console.log("[FLASH APP] прокрутка: maxScrollTop <= 0，прокручено до верха");
         return;
       }
       const percent = Math.max(0, Math.min(100, percentage));
@@ -2735,7 +2735,7 @@ window.addEventListener("message", function(event) {
         top: finalScrollTop,
         behavior
       });
-      console.log("[FLASH APP] 滚动控制：已滚动到", percent + "%", "位置 (scrollTop:", finalScrollTop + ")", {
+      console.log("[FLASH APP] прокрутка: прокручено до", percent + "%", "позиция (scrollTop:", finalScrollTop + ")", {
         percentage: percent,
         scrollHeight,
         clientHeight,
@@ -2744,7 +2744,7 @@ window.addEventListener("message", function(event) {
         behavior
       });
     } catch (error) {
-      console.log("[FLASH APP] 滚动执行失败:", error);
+      console.log("[FLASH APP] ошибка прокрутки:", error);
     }
   }
 });
@@ -2762,7 +2762,7 @@ try {
     }
   }
 } catch (e) {
-  console.log("[FLASH APP] 移除 overflow 属性失败:", e);
+  console.log("[FLASH APP] не удалось убрать свойство overflow:", e);
 }
 (function() {
   if (flashWindow._linkClickProxyInitialized) {
@@ -2780,19 +2780,19 @@ try {
     }
     event.preventDefault();
     event.stopPropagation();
-    console.log("[FLASH APP] 拦截到链接点击:", href);
+    console.log("[FLASH APP] перехвачен клик по ссылке:", href);
     window.lingguang.navigate.to({ url: href }).catch((error) => {
-      console.log("[FLASH APP] 链接跳转失败", error);
+      console.log("[FLASH APP] переход по ссылке не удался", error);
     });
   }
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", function() {
       document.addEventListener("click", handleLinkClick, true);
-      console.log("[FLASH APP] 全局链接点击代理已初始化");
+      console.log("[FLASH APP] глобальный прокси кликов по ссылкам инициализирован");
     });
   } else {
     document.addEventListener("click", handleLinkClick, true);
-    console.log("[FLASH APP] 全局链接点击代理已初始化");
+    console.log("[FLASH APP] глобальный прокси кликов по ссылкам инициализирован");
   }
 })();
 (function() {
@@ -3170,14 +3170,14 @@ html[${INSPECT_ATTR}="true"] * {
       labelIcon.src = "https://mdn.alipayobjects.com/huamei_mrdrkc/afts/img/MyIgSqfeBVMAAAAAQEAAAAgADnRDAQFr/original";
       labelIcon.alt = "";
       const labelText = document.createElement("span");
-      labelText.textContent = "区域";
+      labelText.textContent = "зона";
       selectedLabel.appendChild(labelIcon);
       selectedLabel.appendChild(labelText);
     } else {
       selectedLabel.classList.add("is-web-label");
       selectedLabel.style.marginTop = "-0.2rem";
       const labelText = document.createElement("span");
-      labelText.textContent = "区域";
+      labelText.textContent = "зона";
       selectedLabel.appendChild(labelText);
     }
     root.appendChild(hoverBox);
@@ -3502,21 +3502,21 @@ html[${INSPECT_ATTR}="true"] * {
 (function() {
   let scriptLoadPromise = null;
   async function loadMap() {
-    console.log("[FLASH APP] 开始加载高德地图");
+    console.log("[FLASH APP] начинаем загрузку карты");
     const key = "ac5997c7b521b76dfb12b5936b86850d";
     const securityJsCode = "99620734f6fa48d89025cd05c587f421";
     const version = "2.3.5.4";
     window._AMapSecurityConfig = {
       securityJsCode
     };
-    console.log("[FLASH APP] 已设置高德地图安全配置");
-    console.log("[FLASH APP] 检查并确保脚本已加载");
+    console.log("[FLASH APP] конфигурация безопасности карты задана");
+    console.log("[FLASH APP] проверяем, что скрипт загружен");
     await ensureScriptLoaded();
-    console.log("[FLASH APP] 脚本加载完成");
-    console.log("[FLASH APP] 等待 AMapLoader 可用");
+    console.log("[FLASH APP] скрипт загружен");
+    console.log("[FLASH APP] ждём готовности AMapLoader");
     await waitForAMapLoader();
-    console.log("[FLASH APP] AMapLoader 已可用");
-    console.log("[FLASH APP] 调用 AMapLoader.load，版本:", version);
+    console.log("[FLASH APP] AMapLoader доступно");
+    console.log("[FLASH APP] вызов AMapLoader.load, версия:", version);
     try {
       if (!window.AMapLoader) {
         throw new Error("AMapLoader is not available");
@@ -3525,53 +3525,53 @@ html[${INSPECT_ATTR}="true"] * {
         key,
         version
       });
-      console.log("[FLASH APP] 高德地图加载成功");
+      console.log("[FLASH APP] карта загружена");
       return result;
     } catch (error) {
-      console.log("[FLASH APP] 高德地图加载失败:", error);
+      console.log("[FLASH APP] ошибка загрузки карты:", error);
       throw error;
     }
   }
   function ensureScriptLoaded() {
     if (window.AMapLoader && typeof window.AMapLoader.load === "function") {
-      console.log("[FLASH APP] 脚本已存在且 AMapLoader 可用，跳过加载");
+      console.log("[FLASH APP] скрипт есть и AMapLoader готов — пропускаем загрузку");
       return Promise.resolve();
     }
     if (scriptLoadPromise) {
-      console.log("[FLASH APP] 脚本正在加载中，等待现有加载完成");
+      console.log("[FLASH APP] скрипт уже грузится, ждём завершения");
       return scriptLoadPromise;
     }
     const scriptId = "amap-loader-script";
     const existingScript = document.getElementById(scriptId);
     if (existingScript) {
-      console.log("[FLASH APP] 脚本标签已存在，等待 AMapLoader 可用");
+      console.log("[FLASH APP] тег скрипта уже есть, ждём AMapLoader");
       scriptLoadPromise = waitForAMapLoader().then(() => {
         scriptLoadPromise = null;
       });
       return scriptLoadPromise;
     }
-    console.log("[FLASH APP] 开始创建并加载高德地图脚本");
+    console.log("[FLASH APP] создаём и загружаем скрипт карты");
     scriptLoadPromise = new Promise((resolve, reject) => {
       const script = document.createElement("script");
       script.id = scriptId;
       script.src = "https://webapi.amap.com/loader.js";
       script.async = true;
       script.onload = () => {
-        console.log("[FLASH APP] 脚本文件加载成功，等待 AMapLoader 初始化");
+        console.log("[FLASH APP] файл скрипта загружен, ждём инициализации AMapLoader");
         waitForAMapLoader().then(() => {
-          console.log("[FLASH APP] AMapLoader 初始化完成");
+          console.log("[FLASH APP] AMapLoader инициализация завершена");
           scriptLoadPromise = null;
           resolve();
         }).catch((e) => {
-          console.log("[FLASH APP] AMapLoader 初始化失败:", e);
+          console.log("[FLASH APP] AMapLoader ошибка инициализации:", e);
           scriptLoadPromise = null;
-          reject(e instanceof Error ? e : new Error(getErrorMessage(e, "[FLASH APP] AMapLoader 初始化失败")));
+          reject(e instanceof Error ? e : new Error(getErrorMessage(e, "[FLASH APP] AMapLoader ошибка инициализации")));
         });
       };
       script.onerror = () => {
-        console.log("[FLASH APP] 脚本文件加载失败");
+        console.log("[FLASH APP] ошибка загрузки файла скрипта");
         scriptLoadPromise = null;
-        reject(new Error("[FLASH APP] 高德地图脚本加载失败"));
+        reject(new Error("[FLASH APP] ошибка загрузки скрипта карты"));
       };
       document.head.appendChild(script);
     });
@@ -3580,11 +3580,11 @@ html[${INSPECT_ATTR}="true"] * {
   function waitForAMapLoader() {
     return new Promise((resolve, reject) => {
       if (window.AMapLoader && typeof window.AMapLoader.load === "function") {
-        console.log("[FLASH APP] AMapLoader 已可用，无需等待");
+        console.log("[FLASH APP] AMapLoader доступно, без ожидания");
         resolve();
         return;
       }
-      console.log("[FLASH APP] 开始轮询等待 AMapLoader 可用（最多等待 10 秒）");
+      console.log("[FLASH APP] опрашиваем готовность AMapLoader (до 10 секунд)");
       let attempts = 0;
       const maxAttempts = 100;
       const interval = 100;
@@ -3592,12 +3592,12 @@ html[${INSPECT_ATTR}="true"] * {
         attempts++;
         if (window.AMapLoader && typeof window.AMapLoader.load === "function") {
           clearInterval(checkInterval);
-          console.log("[FLASH APP] AMapLoader 已可用，等待了", attempts * interval, "ms");
+          console.log("[FLASH APP] AMapLoader доступно, ждали", attempts * interval, "ms");
           resolve();
         } else if (attempts >= maxAttempts) {
           clearInterval(checkInterval);
-          console.log("[FLASH APP] 等待 AMapLoader 超时，已尝试", attempts, "次");
-          reject(new Error("[FLASH APP] 等待 AMapLoader 超时"));
+          console.log("[FLASH APP] таймаут ожидания AMapLoader, попыток:", attempts, "раз");
+          reject(new Error("[FLASH APP] таймаут ожидания AMapLoader"));
         }
       }, interval);
     });
@@ -3654,10 +3654,10 @@ html[${INSPECT_ATTR}="true"] * {
       void window.lingguang.monitor.event({
         rawLog: JSON.stringify(logData)
       }).catch((error) => {
-        console.log(`[FLASH APP] ${label}上报失败`, error);
+        console.log(`[FLASH APP] ${label}ошибка отправки отчёта`, error);
       });
     } catch (e) {
-      console.log(`[FLASH APP] ${label}上报异常`, e);
+      console.log(`[FLASH APP] ${label}сбой отправки отчёта`, e);
     }
   };
   const escapeCssIdentifier = (value) => {
@@ -3925,7 +3925,7 @@ html[${INSPECT_ATTR}="true"] * {
   };
   const logLoadSuccess = () => {
     const logData = buildBaseLog("flash-app-use-load");
-    reportBehaviorLog(logData, "[加载日志] 加载成功日志");
+    reportBehaviorLog(logData, "[лог загрузки] лог успешной загрузки");
   };
   const logPageLifecycle = (type, data = {}) => {
     const timestamp = Date.now();
@@ -3934,7 +3934,7 @@ html[${INSPECT_ATTR}="true"] * {
       firstInteractionAt,
       lastInteractionAt
     }), data);
-    reportBehaviorLog(logData, type === "flash-app-use-pagehide" ? "[生命周期日志] 页面隐藏日志" : "[生命周期日志] 可见性变化日志");
+    reportBehaviorLog(logData, type === "flash-app-use-pagehide" ? "[лог жизненного цикла] лог скрытия страницы" : "[лог жизненного цикла] лог смены видимости");
   };
   const logClick = (event) => {
     const timestamp = Date.now();
@@ -3948,7 +3948,7 @@ html[${INSPECT_ATTR}="true"] * {
         viewportHeight: window.innerHeight
       } : void 0
     });
-    reportBehaviorLog(logData, "点击日志");
+    reportBehaviorLog(logData, "лог кликов");
   };
   const getEditableElement = (target) => {
     const element = getEventElement(target);
@@ -3966,7 +3966,7 @@ html[${INSPECT_ATTR}="true"] * {
     const logData = __spreadValues(__spreadProps(__spreadValues({}, buildElementLog(type, element, timestamp)), {
       valueMeta: getInputValueMeta(element)
     }), extra);
-    reportBehaviorLog(logData, "输入日志");
+    reportBehaviorLog(logData, "лог ввода");
   };
   function handleGlobalClick(event) {
     logClick(event);
@@ -3990,7 +3990,7 @@ html[${INSPECT_ATTR}="true"] * {
     const logData = __spreadProps(__spreadValues({}, buildElementLog("flash-app-input-focus", element, timestamp)), {
       valueMeta: getInputValueMeta(element)
     });
-    reportBehaviorLog(logData, "输入日志");
+    reportBehaviorLog(logData, "лог ввода");
   };
   const handleInput = (event) => {
     const element = getEditableElement(event.target);
@@ -4019,7 +4019,7 @@ html[${INSPECT_ATTR}="true"] * {
         changedLength
       })
     });
-    reportBehaviorLog(logData, "输入日志");
+    reportBehaviorLog(logData, "лог ввода");
   };
   const handleChange = (event) => {
     const element = getEditableElement(event.target);
@@ -4047,7 +4047,7 @@ html[${INSPECT_ATTR}="true"] * {
         durationMs: state ? timestamp - state.focusAt : void 0
       })
     });
-    reportBehaviorLog(logData, "输入日志");
+    reportBehaviorLog(logData, "лог ввода");
     inputStates.delete(element);
   };
   const handleSubmit = (event) => {
@@ -4056,7 +4056,7 @@ html[${INSPECT_ATTR}="true"] * {
     const timestamp = Date.now();
     markInteraction(timestamp);
     const logData = buildElementLog("flash-app-form-submit", form, timestamp);
-    reportBehaviorLog(logData, "表单日志");
+    reportBehaviorLog(logData, "лог форм");
   };
   const handleVisibilityChange = () => {
     logPageLifecycle("flash-app-use-visibility-change", {
@@ -4113,7 +4113,7 @@ html[${INSPECT_ATTR}="true"] * {
         scrollHeight,
         viewportHeight
       });
-      reportBehaviorLog(logData, "滚动日志");
+      reportBehaviorLog(logData, "лог прокрутки");
     });
   };
   const getTouchArea = (x, y) => {
@@ -4173,16 +4173,16 @@ html[${INSPECT_ATTR}="true"] * {
       startArea: getTouchArea(state.startX, state.startY),
       endArea: getTouchArea(endX, endY)
     });
-    reportBehaviorLog(logData, "手势日志");
+    reportBehaviorLog(logData, "лог жестов");
   };
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", function() {
       document.addEventListener("click", handleGlobalClick, true);
-      console.log("[FLASH APP] [点击日志] 全局点击监听器已初始化");
+      console.log("[FLASH APP] [лог кликов] глобальный слушатель кликов инициализирован");
     });
   } else {
     document.addEventListener("click", handleGlobalClick, true);
-    console.log("[FLASH APP] [点击日志] 全局点击监听器已初始化");
+    console.log("[FLASH APP] [лог кликов] глобальный слушатель кликов инициализирован");
   }
   document.addEventListener("focusin", handleFocusIn, true);
   document.addEventListener("input", handleInput, true);
@@ -4199,14 +4199,14 @@ html[${INSPECT_ATTR}="true"] * {
   document.addEventListener("touchcancel", handleTouchEnd, { passive: true, capture: true });
   if (document.readyState === "complete") {
     logLoadSuccess();
-    console.log("[FLASH APP] [加载日志] 页面已加载完成，立即上报加载成功日志");
+    console.log("[FLASH APP] [лог загрузки] страница загружена, сразу отправляем лог успеха");
   } else {
     window.addEventListener("load", handleWindowLoad);
-    console.log("[FLASH APP] [加载日志] 已注册 window.load 事件监听器");
+    console.log("[FLASH APP] [лог загрузки] слушатель window.load зарегистрирован");
   }
 })();
 if (typeof document !== "undefined") {
-  const keywords = ["习近平", "习大大", "中国国家主席", "习维尼"];
+  const keywords = ["Си Цзиньпин", "Си Дадам", "председатель КНР", "Си Винни"];
   document.addEventListener(
     "input",
     (e) => {
@@ -4247,7 +4247,7 @@ if (typeof document !== "undefined") {
       traceId: window.trace_id || "",
       sessionId: window._flashAppSessionId || ""
     });
-    console.log("[FLASH APP] 错误日志", logData);
+    console.log("[FLASH APP] лог ошибок", logData);
     try {
       const message = {
         type: "flash-app-error",
@@ -4255,16 +4255,16 @@ if (typeof document !== "undefined") {
       };
       window.parent.postMessage(message, "*");
     } catch (e) {
-      console.log("[FLASH APP] 错误日志消息发送失败", e);
+      console.log("[FLASH APP] не удалось отправить сообщение лога ошибок", e);
     }
     try {
       await window.lingguang.monitor.event({
         rawLog: JSON.stringify(logData)
       }).catch((error) => {
-        console.log("[FLASH APP] 错误日志上报失败", error);
+        console.log("[FLASH APP] ошибка отправки лога ошибок", error);
       });
     } catch (e) {
-      console.log("[FLASH APP] 错误日志上报异常", e);
+      console.log("[FLASH APP] сбой отправки лога ошибок", e);
     }
   }
   window.addEventListener("error", function(event) {
@@ -4299,16 +4299,16 @@ if (typeof document !== "undefined") {
       errorType: "unhandledrejection"
     });
   });
-  console.log("[FLASH APP] 全局错误监听器已初始化");
+  console.log("[FLASH APP] глобальный слушатель ошибок инициализирован");
 })();
 (() => {
   const opts = {
     enabled: true,
     pauseWhenHidden: true,
     resumeWhenVisible: true,
-    // 只影响 WebAudio：visible 时是否 resume AudioContext
+    // влияет только на WebAudio: resume AudioContext при visible
     debug: false,
-    // 可选：对某些 URL 不生效，返回 true 则跳过
+    // опционально: для некоторых URL может пропустить, вернув true
     // skipIf: (url) => /\/no-audio-guard\//.test(url),
     skipIf: null
   };
@@ -4576,6 +4576,6 @@ if (typeof document !== "undefined") {
   try {
     window.parent.postMessage(buildAppShellRuntimeMilestonePayload(FLASH_APP_BASE_TAIL_READY), "*");
   } catch (error) {
-    console.log("[FLASH APP] 通知 app-shell base tail ready 失败", error);
+    console.log("[FLASH APP] не удалось уведомить app-shell о base tail ready", error);
   }
 })();
