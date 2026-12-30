@@ -1,8 +1,10 @@
 import {DroneFactory} from "./drone-factory.js";
-import {aE as WebGLRenderer,aF as Scene,aG as PerspectiveCamera,aO as DirectionalLight,aP as HemisphereLight} from "./sky-C15sxQmf.js";
+import {aE as WebGLRenderer,aF as Scene,aG as PerspectiveCamera,aO as DirectionalLight,aP as HemisphereLight,g as Mesh,M as MeshStandardMaterial} from "./sky-C15sxQmf.js";
+import {GeometryBuilder,droneMaterials as materials} from "./scene-CJL7qNUR.js";
 const IDS=["scout","racer","cine","cargo","long"];
 let host=null,canvas=null,renderer=null,scene=null,camera=null,model=null,frameId=0;
-let active="",yaw=.58,pitch=-.45,drag=null,previous=0;
+let active="",yaw=-.65,pitch=-.3,drag=null,previous=0;
+const PAINTS=[{name:"Графитовый карбон",hex:"#47535c"},{name:"Арктический белый",hex:"#d8e0df"},{name:"Тактический оливковый",hex:"#66715b"},{name:"Спасательный оранжевый",hex:"#d97738"},{name:"Песочный пустынный",hex:"#b9a17c"}];
 function dispose(){
  cancelAnimationFrame(frameId);frameId=0;
  if(model){scene?.remove(model.root);model.dispose();model=null}
@@ -30,6 +32,9 @@ function change(){
    const key=new DirectionalLight(0xffffff,3);key.position.set(1.7,2.4,2.8);scene.add(key);
    const rim=new DirectionalLight(0x9acfff,2);rim.position.set(-2,1.3,-1.7);scene.add(rim);
    scene.add(new HemisphereLight(0xcfe8ff,0x263346,2.2));
+   const geometry=new GeometryBuilder();geometry.disc(materials.graphite,[0,-205,0],490,18,[-Math.PI/2,0,0],64);
+   const podium=new Mesh(geometry.build(),new MeshStandardMaterial({vertexColors:true,metalness:.48,roughness:.5}));podium.receiveShadow=true;scene.add(podium);
+   const bounce=new DirectionalLight(0x5caad1,.8);bounce.position.set(-1,-.2,1.8);scene.add(bounce);
    canvas.addEventListener("pointerdown",e=>{drag={x:e.clientX,y:e.clientY,yaw,pitch};canvas.setPointerCapture(e.pointerId)});
    canvas.addEventListener("pointermove",e=>{if(!drag)return;yaw=drag.yaw+(e.clientX-drag.x)*.009;pitch=Math.max(-1.1,Math.min(.2,drag.pitch+(e.clientY-drag.y)*.007))});
    canvas.addEventListener("pointerup",()=>drag=null);
@@ -43,13 +48,16 @@ function change(){
   palette=document.createElement("div");palette.className="skyward-paint-picker";
   palette.setAttribute("aria-label","Раскраска дрона");host.append(palette);
  }
- const paints=["#7fd4ff","#ff8a3d","#c9b6ff","#ffd257","#7dffb0"];
- palette.replaceChildren(...paints.map(color=>{
+ let selectedPaint="";try{selectedPaint=localStorage.getItem("skyward.droneColor."+id)||""}catch{}
+ if(!PAINTS.some(p=>p.hex===selectedPaint))selectedPaint=PAINTS[0].hex;
+ palette.replaceChildren(...PAINTS.map(({name,hex:color})=>{
   const button=document.createElement("button");button.type="button";button.className="skyward-paint";
-  button.style.backgroundColor=color;button.title="Выбрать раскраску "+color;
-  button.setAttribute("aria-label","Раскраска "+color);
+  button.style.backgroundColor=color;button.title=name;
+  button.setAttribute("aria-label",name);button.setAttribute("aria-pressed",String(color===selectedPaint));
+  if(color===selectedPaint)button.classList.add("is-active");
   button.addEventListener("click",()=>{
    try{localStorage.setItem("skyward.droneColor."+active,color)}catch(error){console.warn("[Ангар] Сохранение цвета:",error)}
+   palette.querySelectorAll(".skyward-paint").forEach(swatch=>{const chosen=swatch===button;swatch.classList.toggle("is-active",chosen);swatch.setAttribute("aria-pressed",String(chosen))});
    if(model){scene.remove(model.root);model.dispose()}
    try{model=DroneFactory.createDroneMesh(active,color);scene.add(model.root)}
    catch(error){console.error("[Ангар] Не удалось сменить цвет:",error);model=DroneFactory.createDroneMesh("scout");scene.add(model.root)}
@@ -58,7 +66,7 @@ function change(){
  }));
  try{localStorage.setItem("skyward.selectedDroneId",id)}catch(error){console.warn("[Ангар] Не удалось сохранить выбор:",error)}
  if(model){scene.remove(model.root);model.dispose();model=null}
- try{model=DroneFactory.createDroneMesh(id,window.skywardDroneColor?.[id]);scene.add(model.root)}
+ try{model=DroneFactory.createDroneMesh(id,selectedPaint);scene.add(model.root)}
  catch(error){console.error("[Ангар] Ошибка создания модели:",error);
   try{model=DroneFactory.createDroneMesh("scout");scene.add(model.root)}
   catch(fallbackError){console.error("[Ангар] Ошибка резервной модели:",fallbackError);return}
@@ -80,7 +88,7 @@ function tick(ms){
    model.root.rotation.set(pitch+Math.sin(seconds*.7)*.016,yaw,Math.sin(seconds*.8)*.02);
    model.root.position.y=Math.sin(seconds*1.25)*.012;
    model.update(seconds,.3);
-   camera.position.set(0,.15,.84*zoom);camera.lookAt(0,0,0);
+   camera.position.set(0,.28,.96*zoom);camera.lookAt(0,-.015,0);
    renderer.render(scene,camera);
   }
  }catch(error){console.error("[Ангар] Ошибка кадра:",error);
