@@ -354,3 +354,56 @@
 @container (max-width:380px){
  .stage .inter:has(> .rating)>.button-row:not(.extras){grid-template-columns:1fr}
 }
+
+
+/* Compact flight planner and aligned toolbar for narrow/short viewports. */
+@container (max-width:760px){
+ .home .plan{box-sizing:border-box;width:min(100% - 24px,440px);max-width:440px;min-width:0}
+ .home .main-controls{height:auto;min-height:0;gap:10px;justify-content:flex-start;align-items:stretch}
+ .stage .home .main-controls .choose{
+   box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;
+   flex:0 0 auto;min-height:auto;height:auto;width:100%;
+   padding:14px 16px;gap:12px;overflow:visible;
+ }
+ .home .main-controls .choose>svg:first-child{width:34px;height:34px;flex:0 0 34px}
+ .home .main-controls .choose>div{flex:1 1 auto;min-width:0;align-self:center;justify-content:center}
+ .home .main-controls .choose>svg:last-child{flex:0 0 18px;align-self:center;margin-left:auto}
+ .stage .home .main-controls .fly{
+   box-sizing:border-box;flex:0 0 48px;min-height:48px;height:48px;
+   width:100%;max-width:340px;margin:0 auto;
+   padding:8px 14px;font-size:clamp(15px,3cqw,19px);
+ }
+ .home .topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0}
+ .home .top-actions{display:flex;align-items:center;justify-content:flex-end;flex-wrap:nowrap;gap:12px;min-width:0}
+ .home .top-actions .frequency{display:inline-flex;align-items:center;justify-content:center;gap:5px;margin:0;white-space:nowrap;line-height:1;font-variant-numeric:tabular-nums}
+ .home .top-actions button{display:inline-flex;align-items:center;justify-content:center;flex:none;width:36px;height:36px;min-width:36px;aspect-ratio:1;padding:0}
+ .home .top-actions button>span{display:none}
+ .home .top-actions::before,.home .top-actions::after{display:none}
+}
+@container (max-width:540px){
+ .home .topbar{left:12px;right:12px;gap:8px}
+ .home .topbar .brand{min-width:0;font-size:clamp(12px,3cqw,16px);gap:5px}
+ .home .topbar .brand .emblem{width:27px;height:27px}
+ .home .top-actions{gap:clamp(5px,1.8cqw,12px);margin-left:auto}
+ .home .top-actions button{width:32px;height:32px;min-width:32px}
+ .home .top-actions .frequency{font-size:clamp(9px,2.1cqw,12px)}
+ .home .plan{width:calc(100% - 20px)}
+ .stage .home .main-controls .choose{padding:14px 16px;min-height:auto}
+ .home .main-controls .choose strong{font-size:clamp(12px,3.2cqw,15px)}
+}
+@container (max-width:370px){
+ .home .topbar .brand span{display:none}
+ .home .top-actions{gap:6px}
+ .home .top-actions button{width:30px;height:30px;min-width:30px}
+ .home .top-actions .frequency{font-size:10px}
+ .stage .home .main-controls .choose{gap:9px;padding:12px 13px}
+}
+@container (max-height:560px) and (max-width:760px){
+ .home .main-controls{gap:8px}
+ .stage .home .main-controls .choose{padding:9px 14px}
+ .stage .home .main-controls .fly{height:44px;min-height:44px;flex-basis:44px}
+}
+@media (max-width:760px){
+ .stage .home .main-controls .choose{min-height:auto}
+ .home .main-controls .fly{max-width:340px}
+}
