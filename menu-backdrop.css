@@ -1,9 +1,10 @@
-/* Moscow hero visual as the SKYWARD main-menu backdrop. */
+/* In-game SKYWARD skyline as the main-menu backdrop. */
 .home .cinema{
-  background:url('./assets/hero-moscow.png') 62% 46%/cover no-repeat;
+  background:url('./assets/hero-skyward.jpg') 62% 46%/cover no-repeat;
   animation:hero-drift 48s ease-in-out infinite;
 }
 .home .cinema img{display:none}
+.home .cinema::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(5,11,20,.9) 0%,rgba(5,11,20,.62) 36%,rgba(5,11,20,.08) 72%,rgba(5,11,20,.22) 100%)}
 .home .display-ship{display:none}
 @keyframes hero-drift{
   0%{transform:scale(1.03) translate3d(-.6%,0,0)}
@@ -194,7 +195,7 @@
 
 
 /* Live fleet renderer: full preview viewport, no static image on top. */
-.hangar-view{position:relative;min-height:clamp(210px,34cqh,330px);background:radial-gradient(ellipse at 50% 32%,rgba(104,145,185,.24),rgba(8,13,23,.95) 75%);isolation:isolate}
+.hangar-view{position:relative;min-height:clamp(230px,34cqh,330px);background:radial-gradient(ellipse at 50% 32%,rgba(104,145,185,.24),rgba(8,13,23,.95) 75%);isolation:isolate}
 .hangar-view:has(.skyward-fleet-webgl) .drone3d{display:none!important}
 .hangar-view .skyward-fleet-webgl{position:absolute;inset:0;display:block;width:100%;height:100%;touch-action:none;cursor:grab;z-index:1}
 .hangar-view .skyward-fleet-webgl:active{cursor:grabbing}
@@ -202,8 +203,9 @@
 @media (max-height:620px){.hangar-view{min-height:clamp(160px,27cqh,230px)}}
 
 .skyward-paint-picker{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);z-index:5;display:flex;gap:9px;padding:8px 12px;border-radius:20px;background:rgba(9,18,29,.72);backdrop-filter:blur(8px)}
-.skyward-paint{width:24px;height:24px;border:2px solid rgba(255,255,255,.55);border-radius:50%;cursor:pointer;box-shadow:0 2px 8px #0008}
+.skyward-paint{box-sizing:border-box;width:22px;height:22px;min-width:22px;min-height:22px;border:1px solid rgba(255,255,255,.48);border-radius:5px;cursor:pointer;box-shadow:inset 0 1px 2px #ffffff20}
 .skyward-paint:hover,.skyward-paint:focus-visible{outline:2px solid white;outline-offset:2px}
+.skyward-paint.is-active,.skyward-paint[aria-pressed="true"]{border-color:#fff;outline:1px solid #f7ce87;outline-offset:3px;box-shadow:0 0 0 1px #0a1724,0 0 9px rgba(255,204,120,.35)}
 .hangar-stats .hangar-stat i{transition:width .32s ease,background-color .32s ease}
 
 
@@ -411,6 +413,9 @@
 
 /* Hangar finish: compact header, aircraft platform and consistent controls. */
 .stage .sheet.page-drone{box-sizing:border-box;overflow:auto;overscroll-behavior:contain}
+.stage .sheet.page-drone{overflow-x:hidden;scrollbar-width:thin;scrollbar-color:rgba(151,207,230,.45) transparent}
+.stage .sheet.page-drone::-webkit-scrollbar{width:6px;height:0}
+.stage .sheet.page-drone .sheet-body{overflow-x:hidden}
 .stage .sheet.page-drone>header{box-sizing:border-box;margin:0;padding:20px 20px 12px;min-height:0;align-items:center}
 .stage .sheet.page-drone>header h2{margin:0;line-height:1.15}
 .stage .sheet.page-drone>header [data-testid="sheet-close"]{
@@ -436,11 +441,11 @@
 .stage .sheet.page-drone .hangar .apply{
  box-sizing:border-box;display:flex;align-items:center;justify-content:center;
  flex:0 0 auto;min-height:48px;height:auto;width:100%;
- padding:12px 24px;margin:6px 0 0;
- border:1px solid rgba(255,213,147,.55);border-radius:12px;
+ padding:14px 20px;margin:6px 0 0;
+ border:0;border-radius:12px;
  background:linear-gradient(120deg,#ffe0a0,#f6b95a);
  color:#211909;font-size:15px;font-weight:700;line-height:1.35;
- white-space:normal;text-align:center;box-shadow:0 8px 22px rgba(235,159,61,.19);
+ white-space:normal;text-align:center;box-shadow:none;
 }
 .stage .sheet.page-drone .hangar .choices .choice{position:relative;min-width:0;padding-right:37px;align-items:center}
 .stage .sheet.page-drone .hangar .choices .choice>svg:last-child{
@@ -471,7 +476,7 @@
  .stage .sheet.page-drone>header{padding:14px 14px 9px;gap:8px}
  .stage .sheet.page-drone>header [data-testid="sheet-close"]{padding:8px 10px}
  .stage .sheet.page-drone .hangar-view{min-height:clamp(170px,27cqh,240px)}
- .stage .sheet.page-drone .hangar .apply{min-height:48px;padding:12px 16px}
+ .stage .sheet.page-drone .hangar .apply{min-height:48px;padding:14px 20px}
 }
 @media (prefers-reduced-motion:reduce){
  .stage .sheet.page-drone .skyward-paint,.stage .sheet.page-drone>header [data-testid="sheet-close"]{transition:none}
@@ -576,20 +581,92 @@
 .skyward-life-top{position:absolute;top:calc(var(--hudTop) + 52px);right:calc(var(--r) + var(--reserve));z-index:5;display:flex;gap:6px;pointer-events:auto}
 .skyward-life-top button,.skyward-poi-panel button{border:1px solid rgba(176,216,239,.34);border-radius:8px;background:rgba(6,19,32,.78);color:#e4f2fb;padding:7px 10px;font:600 11px/1.1 system-ui;backdrop-filter:blur(8px)}
 .skyward-life-top button:hover,.skyward-poi-panel button:hover{border-color:#f6cb72;background:rgba(45,53,52,.9)}
-.skyward-poi-panel{position:absolute;left:calc(var(--l) + 2cqw);bottom:calc(var(--b) + 13cqh);z-index:4;display:grid;gap:5px;width:min(190px,28cqw);padding:8px;border:1px solid rgba(151,207,230,.2);border-radius:10px;background:rgba(6,17,29,.72);backdrop-filter:blur(10px);pointer-events:auto}
+.skyward-poi-panel{position:absolute;left:calc(var(--l) + 2cqw);top:clamp(220px,31cqh,300px);bottom:auto;z-index:4;display:flex;flex-direction:column;gap:5px;width:min(238px,30cqw);padding:8px;border:1px solid rgba(151,207,230,.2);border-radius:10px;background:rgba(6,17,29,.78);backdrop-filter:blur(10px);pointer-events:auto}
 .skyward-poi-panel strong{font:700 10px/1 system-ui;letter-spacing:.11em;color:#9bd7ed;margin-bottom:2px}
 .skyward-poi-panel button{text-align:left;padding:7px 8px;font-size:10px}
 .skyward-radio-noise{position:absolute;inset:0;z-index:3;pointer-events:none;opacity:0;background:repeating-linear-gradient(0deg,transparent 0 2px,rgba(160,226,255,.09) 3px 4px);mix-blend-mode:screen;transition:opacity .2s}
 .skyward-radio-noise.active{opacity:.28;animation:radio-jitter .16s steps(2) infinite}
 @keyframes radio-jitter{0%{transform:translate(0)}50%{transform:translate(.4px,-.2px)}100%{transform:translate(-.3px,.3px)}}
 @container(max-width:600px){.skyward-life-top{right:10px;top:calc(var(--hudTop) + 45px)}.skyward-poi-panel{left:10px;bottom:calc(var(--b) + 10cqh);width:150px}}
-.stage .overlay .pause-card{background:rgba(10,14,22,.88)!important;backdrop-filter:blur(20px)!important;-webkit-backdrop-filter:blur(20px)!important;border-color:rgba(193,224,246,.34)!important}
+.stage .overlay .pause-card{background:rgba(10,14,22,.88)!important;backdrop-filter:blur(20px)!important;-webkit-backdrop-filter:blur(20px)!important;border-color:rgba(193,224,246,.34)!important;overflow-y:auto!important;overflow-x:hidden!important}
 .stage .pause-card .button-row:not(:has([data-testid="resume"])){grid-template-columns:repeat(2,minmax(0,1fr))}
 .stage .pause-card .button-row button:not([data-testid="resume"]){background:rgba(5,10,17,.86)!important;border-color:rgba(176,211,235,.3)!important;box-shadow:inset 0 1px rgba(255,255,255,.07),0 5px 16px rgba(0,0,0,.26)}
 .stage .pause-card .button-row button:not([data-testid="resume"]):hover{background:rgba(32,53,68,.95)!important;border-color:#94d4ed!important}
 .stage .pause-card .button-row.extras button:last-child{grid-column:auto!important}
-.stage .overlay .pause-card{background:rgba(10,14,22,.88)!important;backdrop-filter:blur(20px)!important;-webkit-backdrop-filter:blur(20px)!important;border-color:rgba(193,224,246,.34)!important}
-.stage .pause-card .button-row:not(:has([data-testid="resume"])){grid-template-columns:repeat(2,minmax(0,1fr))}
-.stage .pause-card .button-row button:not([data-testid="resume"]){background:rgba(5,10,17,.86)!important;border-color:rgba(176,211,235,.3)!important;box-shadow:inset 0 1px rgba(255,255,255,.07),0 5px 16px rgba(0,0,0,.26)}
-.stage .pause-card .button-row button:not([data-testid="resume"]):hover{background:rgba(32,53,68,.95)!important;border-color:#94d4ed!important}
-.stage .pause-card .button-row.extras button:last-child{grid-column:auto!important}
+/* The review button carries a 2px underline pseudo; it escaped its button and became a stray bar. */
+.stage .pause-card button::after{display:none!important}
+
+/* SKYWARD live HUD v2 — real POI navigation, camera and signal status. */
+.skyward-life-top{display:flex;align-items:center;gap:7px;flex-wrap:wrap;justify-content:flex-end}
+.skyward-life-top button{min-height:32px;white-space:nowrap}
+.skyward-signal{display:inline-flex;align-items:center;justify-content:center;min-height:30px;padding:5px 8px;border:1px solid rgba(140,209,231,.28);border-radius:8px;background:rgba(6,19,32,.72);color:#9fe4d5;font:650 10px/1.1 system-ui;letter-spacing:.02em;backdrop-filter:blur(8px)}
+.skyward-signal.weak{color:#ffd184;border-color:rgba(255,179,92,.5);background:rgba(52,35,12,.82)}
+.skyward-signal.lost{color:#ffb0a0;border-color:rgba(255,120,90,.58);background:rgba(62,18,14,.84)}
+.skyward-poi-panel{display:flex;flex-direction:column;gap:6px;width:min(248px,34cqw);max-height:clamp(190px,32cqh,290px);overflow:hidden;overscroll-behavior:contain;padding-bottom:0}
+.skyward-poi-panel .skyward-poi-list{min-height:0;overflow:auto;scrollbar-width:thin;scrollbar-color:rgba(151,207,230,.45) transparent}
+.skyward-poi-list{display:grid;gap:4px}
+.skyward-poi-panel .skyward-poi-row{display:grid;grid-template-columns:15px minmax(0,1fr) auto;align-items:center;gap:7px;width:100%;min-height:30px;padding:6px 8px;border:1px solid rgba(151,207,230,.24);border-radius:7px;background:rgba(7,20,33,.72);color:#e4f2fb;font:600 10px/1.2 system-ui;text-align:left;transition:border-color .16s,background .16s}
+.skyward-poi-panel .skyward-poi-row:hover,.skyward-poi-panel .skyward-poi-row:focus-visible{border-color:#f6cb72;background:rgba(35,45,45,.92);outline:none}
+.skyward-poi-arrow{display:block;width:13px;height:13px;color:#9bd7ed;font-style:normal;font-size:11px;line-height:13px;text-align:center;transform-origin:50% 50%;transition:transform .22s ease,color .16s}
+.skyward-poi-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.skyward-poi-dist{color:#c6e6f5;font-variant-numeric:tabular-nums;font-weight:700;white-space:nowrap}
+.skyward-poi-row.is-near{border-color:rgba(246,203,114,.68);background:rgba(48,40,20,.8)}
+.skyward-poi-row.is-active{border-color:#58f4d0;background:rgba(8,52,45,.9);box-shadow:0 0 0 1px rgba(88,244,208,.18),0 0 16px rgba(88,244,208,.13)}
+.skyward-poi-row.is-active .skyward-poi-arrow,.skyward-poi-row.is-active .skyward-poi-dist{color:#7dffdf}
+.skyward-poi-row.is-done{border-color:rgba(97,239,165,.58);background:rgba(11,47,33,.86)}
+.skyward-poi-row.is-done .skyward-poi-arrow,.skyward-poi-row.is-done .skyward-poi-dist{color:#8bf3b5}
+.skyward-poi-meta{flex:none;margin:0 -8px;padding:6px 8px 7px;border-top:1px solid rgba(151,207,230,.2);border-radius:0 0 10px 10px;background:rgba(6,17,29,.96);color:#b7d2e2;font:600 9.5px/1.35 system-ui;letter-spacing:.02em;white-space:pre-line;font-variant-numeric:tabular-nums}
+.skyward-radio-noise.active{opacity:.22}
+.pause-card [data-testid="pause-sound"]{min-height:42px}
+.pause-card [data-testid="pause-sound"].is-muted{color:#ffc0a4!important;border-color:rgba(255,139,94,.5)!important}
+.hangar-view.is-live .drone3d{display:none!important}
+.stage .sheet.page-drone>header{padding:20px 16px 12px!important}
+@container(max-width:640px){
+ .skyward-life-top{right:8px;top:calc(var(--hudTop) + 42px);gap:5px;max-width:calc(100cqw - 16px)}
+ .skyward-life-top button{min-height:29px;padding:6px 8px;font-size:10px}
+ .skyward-signal{min-height:27px;padding:4px 6px;font-size:9px}
+ .skyward-poi-panel{left:8px;top:232px;bottom:auto;width:168px;max-height:150px;padding:6px;gap:4px}
+ .hud .stick-label{font-size:8px;letter-spacing:0;line-height:1.2;max-width:44cqw;white-space:nowrap}
+ .hud .instruction{font-size:8px;padding:5px 8px;max-width:62cqw;white-space:normal;text-align:center}
+ .skyward-poi-panel .skyward-poi-row{min-height:26px;padding:4px 6px;font-size:9px;gap:4px}
+ .skyward-poi-arrow{width:11px;font-size:9px}
+ .skyward-poi-meta{font-size:8.5px;line-height:1.3;margin:0 -6px;padding:5px 6px 6px}
+}
+@container(max-height:430px){
+ .skyward-poi-panel{top:136px;left:220px;width:230px;max-height:84px;padding:5px 7px;gap:2px}
+ .skyward-poi-panel>strong{display:none}
+ .skyward-poi-panel .skyward-poi-list{display:none}
+ .skyward-poi-meta{display:block;font-size:8px;line-height:1.28;padding:4px 6px 5px;margin:0 -7px -5px}
+}
+@media (max-width:700px) and (orientation:portrait){
+ .skyward-poi-panel{left:8px;top:220px;bottom:auto;width:190px;max-height:238px;padding:7px}
+ .skyward-poi-panel .skyward-poi-list{display:grid;max-height:154px;overflow:auto}
+ .skyward-poi-meta{display:block;font-size:8.5px}
+}
+@media (prefers-reduced-motion:reduce){
+ .skyward-poi-arrow{transition:none}
+ .skyward-radio-noise.active{animation:none}
+}
+
+.hangar-view{min-height:clamp(230px,34cqh,310px)}
+
+@media (min-width:900px){.stage .mission-strip div{max-width:24cqw}.stage .mission-strip strong{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.stage .mission-strip small{line-height:1.3}}
+
+@media (max-width:900px){
+ .stage .sheet.page-drone .hangar .apply{position:fixed;left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom));width:auto;z-index:30;box-shadow:0 10px 30px rgba(0,0,0,.55)}
+ .stage .sheet.page-drone .sheet-body{padding-bottom:84px}
+}
+
+#skyward-rotate{display:none;position:fixed;inset:0;z-index:9999;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:28px;text-align:center;background:rgba(4,12,22,.96);color:#eaf6ff;font:600 15px/1.4 system-ui;backdrop-filter:blur(18px)}
+#skyward-rotate strong{font-size:20px;letter-spacing:.02em}
+#skyward-rotate p{margin:0;max-width:260px;color:#a9c8da;font-size:13px}
+.skyward-rotate-icon{width:58px;height:58px;border:2px solid #7fe4d0;border-radius:12px;position:relative;transform:rotate(90deg);box-shadow:0 0 22px rgba(127,228,208,.35)}
+.skyward-rotate-icon:after{content:"";position:absolute;inset:9px 20px;border-radius:3px;background:#7fe4d0;opacity:.75}
+@media (max-width:700px) and (orientation:portrait){body.skyward-flying #skyward-rotate{display:flex}}
+
+@media (max-width:700px){
+ .home .topbar{left:12px!important;right:12px!important;width:auto!important;justify-content:space-between}
+ .home .topbar .frequency{display:none!important}
+ .home .top-actions{gap:2px!important}
+ .home .top-actions button{padding-left:6px!important;padding-right:6px!important}
+}

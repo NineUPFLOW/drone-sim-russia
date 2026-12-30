@@ -20,3 +20,7 @@ playwright-report/
 test-results/
 
 dist/
+
+# Локальная память агента и временные тесты
+.openhands/
+.tmp-test/

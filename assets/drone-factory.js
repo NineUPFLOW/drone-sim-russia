@@ -12,10 +12,16 @@ export function normalizeDroneId(id){const key=String(id||"scout").toLowerCase()
 export function createDroneMesh(droneId="scout",colorHex){
  const id=normalizeDroneId(droneId),config=CONFIG[id];
  let savedColor="";try{savedColor=localStorage.getItem("skyward.droneColor."+id)||""}catch{}
- const requested=colorHex&&colorHex!==config.accent?colorHex:savedColor||colorHex;
+ const requested=colorHex||savedColor||config.accent;
  const accent=/^#[0-9a-f]{6}$/i.test(requested||"")?requested:config.accent;
  const original=createOriginalDrone({scale:config.scale,accent});
  const root=original.root;root.name=config.name;
+ // The survey airframe is only correct for YJ-4. Other classes hide it and
+ // build their own silhouette below, so the fleet does not share one body.
+ if(id!=="scout"){
+  for(const name of ["Airframe","Stabilized camera"]){const part=original.root.getObjectByName(name);if(part)part.visible=false}
+  if(id!=="racer")for(const name of ["CW propellers","CCW propellers","Rotor exposure"]){const part=original.root.getObjectByName(name);if(part)part.visible=false}
+ }
  const added=[],rotors=[];let payload,box,cable;
  // Broad, independent painted surfaces remain legible on every airframe.
  // GeometryBuilder uses millimetres and converts them to metres at build().
@@ -49,12 +55,13 @@ export function createDroneMesh(droneId="scout",colorHex){
  const motor=(x,z)=>{structure.disc(T.graphite,[x,42,z],12,14,[-Math.PI/2,0,0],20);details.disc(T.alloy,[x,50,z],12,5,[-Math.PI/2,0,0],20)};
  const make=(builder,material)=>{if(!builder.xyz.length)return;const mesh=new Mesh(builder.build(),material);mesh.castShadow=true;root.add(mesh);added.push(mesh)};
  if(id==="racer"){
-   structure.block(T.fibre,[0,13,0],[78,13,104],[0,Math.PI/4,0],8);
-   structure.block(T.fibre,[0,24,0],[78,13,104],[0,-Math.PI/4,0],8);
-   details.block(T.orange,[0,34,0],[50,8,66],[0,0,0],7);
-   details.disc(T.graphite,[0,39,-60],17,25,[-Math.PI/2,0,0],20);
-   optics.disc(T.glass,[0,39,-77],12,4,[-Math.PI/2,0,0],20);
-   beam(details,T.graphite,[0,30,50],[0,56,61],2.2);
+   structure.block(T.fibre,[0,19,0],[92,9,112],[0,Math.PI/4,0],7);
+   structure.block(T.fibre,[0,19,0],[92,9,112],[0,-Math.PI/4,0],7);
+   for(let j=0;j<4;j++){const a=2*Math.PI*j/4+Math.PI/4,x=Math.cos(a)*143,z=Math.sin(a)*143;beam(structure,T.fibre,[0,21,0],[x,42,z],4.6);motor(x,z)}
+   details.block(T.dark,[0,27,2],[34,12,54],[0,0,0],5);
+   details.block(T.orange,[0,35,-39],[30,16,26],[Math.PI/6,0,0],4);
+   optics.disc(T.glass,[0,37,-54],10,4,[Math.PI/2,0,0],20);
+   beam(details,T.graphite,[0,40,8],[0,64,16],1.6);
  }else if(id==="cine"){
    structure.block(T.graphite,[0,20,0],[120,24,124],[0,0,0],14);
    details.disc(T.alloy,[0,-66,-55],32,12,[-Math.PI/2,0,0],24);
@@ -73,10 +80,12 @@ export function createDroneMesh(droneId="scout",colorHex){
    cable.position.y=-.0335;cable.scale.y=.067;payload.add(cable);added.push(cable);
    for(const side of [-1,1]){beam(structure,T.alloy,[side*73,-25,-85],[side*73,-73,-85],5);beam(structure,T.alloy,[side*73,-73,-85],[side*73,-73,85],6)}
  }else if(id==="long"){
-   structure.block(T.fog,[0,12,0],[68,33,175],[0,0,0],26);
-   details.block(T.graphite,[0,33,17],[52,13,91],[0,0,0],10);
-   beam(details,T.alloy,[0,41,20],[0,64,20],2.4);
-   details.disc(T.dark,[0,65,20],4,6,[-Math.PI/2,0,0],12);
+   structure.block(T.fog,[0,12,0],[62,33,196],[0,0,0],30);
+   details.block(T.graphite,[0,31,-84],[38,17,58],[0,0,0],22);
+   details.block(T.graphite,[0,34,80],[10,38,52],[0,0,0],12);
+   details.block(T.alloy,[0,39,17],[48,11,96],[0,0,0],10);
+   beam(details,T.alloy,[0,44,22],[0,68,22],2.2);
+   details.disc(T.dark,[0,69,22],4,6,[-Math.PI/2,0,0],12);
  }
  // Original YJ-4 remains intact; larger variants get their own additional motor assemblies.
  if(id==="cine"||id==="cargo"||id==="long"){
