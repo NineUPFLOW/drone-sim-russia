@@ -583,3 +583,13 @@
 .skyward-radio-noise.active{opacity:.28;animation:radio-jitter .16s steps(2) infinite}
 @keyframes radio-jitter{0%{transform:translate(0)}50%{transform:translate(.4px,-.2px)}100%{transform:translate(-.3px,.3px)}}
 @container(max-width:600px){.skyward-life-top{right:10px;top:calc(var(--hudTop) + 45px)}.skyward-poi-panel{left:10px;bottom:calc(var(--b) + 10cqh);width:150px}}
+.stage .overlay .pause-card{background:rgba(10,14,22,.88)!important;backdrop-filter:blur(20px)!important;-webkit-backdrop-filter:blur(20px)!important;border-color:rgba(193,224,246,.34)!important}
+.stage .pause-card .button-row:not(:has([data-testid="resume"])){grid-template-columns:repeat(2,minmax(0,1fr))}
+.stage .pause-card .button-row button:not([data-testid="resume"]){background:rgba(5,10,17,.86)!important;border-color:rgba(176,211,235,.3)!important;box-shadow:inset 0 1px rgba(255,255,255,.07),0 5px 16px rgba(0,0,0,.26)}
+.stage .pause-card .button-row button:not([data-testid="resume"]):hover{background:rgba(32,53,68,.95)!important;border-color:#94d4ed!important}
+.stage .pause-card .button-row.extras button:last-child{grid-column:auto!important}
+.stage .overlay .pause-card{background:rgba(10,14,22,.88)!important;backdrop-filter:blur(20px)!important;-webkit-backdrop-filter:blur(20px)!important;border-color:rgba(193,224,246,.34)!important}
+.stage .pause-card .button-row:not(:has([data-testid="resume"])){grid-template-columns:repeat(2,minmax(0,1fr))}
+.stage .pause-card .button-row button:not([data-testid="resume"]){background:rgba(5,10,17,.86)!important;border-color:rgba(176,211,235,.3)!important;box-shadow:inset 0 1px rgba(255,255,255,.07),0 5px 16px rgba(0,0,0,.26)}
+.stage .pause-card .button-row button:not([data-testid="resume"]):hover{background:rgba(32,53,68,.95)!important;border-color:#94d4ed!important}
+.stage .pause-card .button-row.extras button:last-child{grid-column:auto!important}
