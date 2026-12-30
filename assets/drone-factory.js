@@ -72,7 +72,7 @@ export function createDroneMesh(droneId="scout",colorHex){
    payload=new Group();payload.position.y=-.035;root.add(payload);
    box=new Group();box.position.y=-.067;payload.add(box);
    const cargoFrame=new GeometryBuilder();
-   cargoFrame.block(T.ash,[0,0,0],[120,65,136],[0,0,0],9);
+   cargoFrame.block(T.graphite,[0,0,0],[120,65,136],[0,0,0],9);
    cargoFrame.block(T.orange,[0,-4,-70],[100,13,8],[0,0,0],2);
    const cargoMesh=new Mesh(cargoFrame.build(),new MeshStandardMaterial({vertexColors:true,roughness:.48,metalness:.25,side:2}));
    box.add(cargoMesh);added.push(cargoMesh);

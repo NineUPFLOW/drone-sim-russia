@@ -5,7 +5,7 @@ const IDS=["scout","racer","cine","cargo","long"];
 let host=null,canvas=null,renderer=null,scene=null,camera=null,model=null,frameId=0;
 let podiumMeshes=[],shadowTexture=null;
 let active="",yaw=-.72,pitch=-.38,drag=null,previous=0,fitScale=1,baseLift=0;
-const fitFor=(id)=>{fitScale=id==="cine"?1.32:id==="cargo"?1.4:id==="long"?1.24:id==="racer"?.96:1;return id==="cargo"?.085:id==="cine"?.03:0};
+const fitFor=(id)=>{fitScale=id==="cine"?1.45:id==="cargo"?1.55:id==="long"?1:id==="racer"?1:1;return id==="cargo"?.085:id==="cine"?.03:0};
 const PAINTS=[{name:"Графитовый карбон",hex:"#2b2f36"},{name:"Арктический белый",hex:"#e2e8f0"},{name:"Тактический оливковый",hex:"#4b5335"},{name:"Спасательный оранжевый",hex:"#ea580c"},{name:"Песочный пустынный",hex:"#c2a878"}];
 function dispose(){
  cancelAnimationFrame(frameId);frameId=0;
