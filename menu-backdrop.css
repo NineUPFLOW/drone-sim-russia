@@ -571,3 +571,15 @@
 .stage .optical-reticle{position:absolute;left:50%;top:50%;width:min(27cqw,35cqh);aspect-ratio:1;transform:translate(-50%,-50%);pointer-events:none;border:1px solid #cae9e9a6;border-radius:50%;box-shadow:0 0 0 5px #0e22362c;z-index:2;background:linear-gradient(#d3f0e9a0,#d3f0e9a0) center/1px 78% no-repeat,linear-gradient(90deg,#d3f0e9a0,#d3f0e9a0) center/78% 1px no-repeat}
 .stage .optical-reticle::before{content:"";position:absolute;inset:23%;border:1px dashed #d3f0e9a0;border-radius:50%}
 @container(max-height:400px){.stage .overlay .pause-card{padding:10px 19px}.stage .pause-card .button-row{gap:5px;margin-top:6px}.stage .pause-card .button-row button{min-height:34px;padding:6px 10px;font-size:12px}.stage .pause-card .button-row button[data-testid="resume"]{min-height:42px}.stage .telemetry .flight-ability{top:calc(var(--hudTop) + 43px);min-height:37px;padding:5px 8px}}
+
+/* Live-world HUD layer */
+.skyward-life-top{position:absolute;top:calc(var(--hudTop) + 52px);right:calc(var(--r) + var(--reserve));z-index:5;display:flex;gap:6px;pointer-events:auto}
+.skyward-life-top button,.skyward-poi-panel button{border:1px solid rgba(176,216,239,.34);border-radius:8px;background:rgba(6,19,32,.78);color:#e4f2fb;padding:7px 10px;font:600 11px/1.1 system-ui;backdrop-filter:blur(8px)}
+.skyward-life-top button:hover,.skyward-poi-panel button:hover{border-color:#f6cb72;background:rgba(45,53,52,.9)}
+.skyward-poi-panel{position:absolute;left:calc(var(--l) + 2cqw);bottom:calc(var(--b) + 13cqh);z-index:4;display:grid;gap:5px;width:min(190px,28cqw);padding:8px;border:1px solid rgba(151,207,230,.2);border-radius:10px;background:rgba(6,17,29,.72);backdrop-filter:blur(10px);pointer-events:auto}
+.skyward-poi-panel strong{font:700 10px/1 system-ui;letter-spacing:.11em;color:#9bd7ed;margin-bottom:2px}
+.skyward-poi-panel button{text-align:left;padding:7px 8px;font-size:10px}
+.skyward-radio-noise{position:absolute;inset:0;z-index:3;pointer-events:none;opacity:0;background:repeating-linear-gradient(0deg,transparent 0 2px,rgba(160,226,255,.09) 3px 4px);mix-blend-mode:screen;transition:opacity .2s}
+.skyward-radio-noise.active{opacity:.28;animation:radio-jitter .16s steps(2) infinite}
+@keyframes radio-jitter{0%{transform:translate(0)}50%{transform:translate(.4px,-.2px)}100%{transform:translate(-.3px,.3px)}}
+@container(max-width:600px){.skyward-life-top{right:10px;top:calc(var(--hudTop) + 45px)}.skyward-poi-panel{left:10px;bottom:calc(var(--b) + 10cqh);width:150px}}
