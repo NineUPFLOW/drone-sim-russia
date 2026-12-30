@@ -18,22 +18,22 @@ export const russianRegions = regions as RussianRegion[];
 
 export const russianLandmarks: Record<string, RussianLandmark[]> = {
   moscow: [
-    { name: 'Московский Кремль', kind: 'architecture', description: 'Крепостной ансамбль на Боровицком холме' },
-    { name: 'Храм Василия Блаженного', kind: 'architecture', description: 'Собор на Красной площади' },
-    { name: 'Большой Москворецкий мост', kind: 'bridge', description: 'Мост через Москву-реку' },
+    { name: 'Старая Крепость', kind: 'architecture', description: 'Крепостной ансамбль на Боровицком холме' },
+    { name: 'Собор Восхождения', kind: 'architecture', description: 'Собор на Красной площади' },
+    { name: 'Каменный Мост', kind: 'bridge', description: 'Мост через Москву-реку' },
   ],
   'saint-petersburg': [
-    { name: 'Зимний дворец', kind: 'architecture', description: 'Главный корпус музейного комплекса Эрмитаж' },
-    { name: 'Адмиралтейство', kind: 'architecture', description: 'Историческое здание у Адмиралтейской набережной' },
-    { name: 'Исаакиевский собор', kind: 'architecture', description: 'Собор на Исаакиевской площади' },
+    { name: 'Морской Дворец', kind: 'architecture', description: 'Главный корпус музейного комплекса Эрмитаж' },
+    { name: 'Адмиралтейская Башня', kind: 'architecture', description: 'Историческое здание у Адмиралтейской набережной' },
+    { name: 'Большой Собор', kind: 'architecture', description: 'Собор на Исаакиевской площади' },
   ],
   kazan: [
-    { name: 'Казанский кремль', kind: 'architecture', description: 'Историческая крепость на берегу Казанки' },
-    { name: 'Мечеть Кул-Шариф', kind: 'architecture', description: 'Мечеть в Казанском кремле' },
-    { name: 'Башня Сююмбике', kind: 'architecture', description: 'Историческая башня Казанского кремля' },
+    { name: 'Белая Крепость', kind: 'architecture', description: 'Историческая крепость на берегу Казанки' },
+    { name: 'Белая Мечеть', kind: 'architecture', description: 'Мечеть в Казанском кремле' },
+    { name: 'Сторожевая Башня', kind: 'architecture', description: 'Историческая башня Казанского кремля' },
   ],
   sochi: [
-    { name: 'Морской вокзал', kind: 'architecture', description: 'Здание морского порта Сочи' },
+    { name: 'Морской вокзал', kind: 'architecture', description: 'Здание морского порта Теплобережье' },
     { name: 'Зимний театр', kind: 'architecture', description: 'Театр в историческом центре' },
     { name: 'Черноморская набережная', kind: 'waterfront', description: 'Побережье Чёрного моря' },
   ],
@@ -50,11 +50,11 @@ export const russianLandmarks: Record<string, RussianLandmark[]> = {
   yekaterinburg: [
     { name: 'Плотинка', kind: 'waterfront', description: 'Историческая плотина на реке Исеть' },
     { name: 'Дом Севастьянова', kind: 'architecture', description: 'Исторический особняк на берегу городского пруда' },
-    { name: 'Храм на Крови', kind: 'architecture', description: 'Храм в центре Екатеринбурга' },
+    { name: 'Храм на Крови', kind: 'architecture', description: 'Храм в центре Рудногорска' },
   ],
   'baikal-olkhon': [
     { name: 'Мыс Бурхан', kind: 'nature', description: 'Скала Шаманка на острове Ольхон' },
-    { name: 'Байкальский берег', kind: 'nature', description: 'Береговая линия озера Байкал' },
+    { name: 'Синее Озероьский берег', kind: 'nature', description: 'Береговая линия озера Синее Озеро' },
   ],
   kamchatka: [
     { name: 'Авачинская бухта', kind: 'waterfront', description: 'Тихоокеанская бухта у Петропавловска-Камчатского' },
@@ -62,7 +62,7 @@ export const russianLandmarks: Record<string, RussianLandmark[]> = {
     { name: 'Корякский вулкан', kind: 'nature', description: 'Вулканический массив к северу от города' },
   ],
   novosibirsk: [
-    { name: 'Новосибирский театр оперы и балета', kind: 'architecture', description: 'Главный театр города на площади Ленина' },
+    { name: 'Широтогорский театр оперы и балета', kind: 'architecture', description: 'Главный театр города на площади Ленина' },
     { name: 'Бугринский мост', kind: 'bridge', description: 'Арочный мост через Обь' },
   ],
   kaliningrad: [
@@ -71,7 +71,7 @@ export const russianLandmarks: Record<string, RussianLandmark[]> = {
   ],
   murmansk: [
     { name: 'Мемориал Защитникам Советского Заполярья', kind: 'memorial', description: 'Мемориальный комплекс на Зелёном мысе' },
-    { name: 'Кольский залив', kind: 'waterfront', description: 'Залив Баренцева моря' },
+    { name: 'Северный Порт', kind: 'waterfront', description: 'Залив Баренцева моря' },
   ],
   samara: [
     { name: 'Самарская набережная', kind: 'waterfront', description: 'Набережная Волги' },
@@ -82,7 +82,7 @@ export const russianLandmarks: Record<string, RussianLandmark[]> = {
     { name: 'Родина-мать зовёт!', kind: 'memorial', description: 'Монумент на Мамаевом кургане' },
   ],
   'rostov-on-don': [
-    { name: 'Набережная Дона', kind: 'waterfront', description: 'Городская набережная реки Дон' },
+    { name: 'Набережная Реки', kind: 'waterfront', description: 'Городская набережная реки Дон' },
     { name: 'Ворошиловский мост', kind: 'bridge', description: 'Мост через Дон' },
   ],
 };
