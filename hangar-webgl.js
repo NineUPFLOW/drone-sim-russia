@@ -33,7 +33,7 @@ function createRenderer(canvas){const gl=canvas.getContext("webgl",{alpha:true,a
  for(const [name,b] of [["p",buf],["n",nb]]){const loc=gl.getAttribLocation(prog,name);gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,3,gl.FLOAT,false,0,0)}
  const locM=gl.getUniformLocation(prog,"model"),locP=gl.getUniformLocation(prog,"mvp"),locC=gl.getUniformLocation(prog,"tint");gl.enable(gl.DEPTH_TEST);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
  let w=0,h=0;function frame(spec,time,yaw,pitch){const rect=canvas.getBoundingClientRect(),dpr=Math.min(devicePixelRatio||1,2),nw=Math.max(1,Math.floor(rect.width*dpr)),nh=Math.max(1,Math.floor(rect.height*dpr));if(nw!==w||nh!==h){w=canvas.width=nw;h=canvas.height=nh;gl.viewport(0,0,w,h)}gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
- const proj=perspective(w/h),camera=trans(0,-.05,-5.7),hover=mul(ry(yaw),rx(pitch+Math.sin(time*.7)*.055)),root=mul(trans(0,Math.sin(time*1.6)*.085,0),hover),body=spec.body;
+ const proj=perspective(w/h),camera=trans(0,-.08,-3.65),hover=mul(ry(yaw),rx(pitch+Math.sin(time*.7)*.055)),root=mul(trans(0,Math.sin(time*1.6)*.085,0),hover),body=spec.body;
  function box(x,y,z,sx,sy,sz,color,alpha=1,rot=0){const local=mul(trans(x,y,z),mul(ry(rot),scale(sx,sy,sz))),world=mul(root,local);gl.uniformMatrix4fv(locM,false,world);gl.uniformMatrix4fv(locP,false,mul(proj,mul(camera,world)));gl.uniform4f(locC,...color,alpha);gl.drawArrays(gl.TRIANGLES,0,36)}
  box(0,0,0,...body,spec.paint);box(0,body[1]*.55,0,body[0]*.7,.1,body[2]*.75,spec.trim);
  box(0,.22,-.07,body[0]*.58,.12,body[2]*.52,[.1,.13,.16]); // battery
@@ -42,21 +42,22 @@ function createRenderer(canvas){const gl=canvas.getContext("webgl",{alpha:true,a
  if(spec===SPECS.cargo){box(0,-.52,0,.72,.38,.66,[.46,.44,.28]);for(const x of [-.65,.65]){box(x,-.56,0,.07,.07,1.35,[.7,.7,.68]);box(x,-.33,0,.07,.48,.07,[.7,.7,.68])}}
  if(spec===SPECS.long){box(0,.48,0,.07,.47,.07,[.67,.75,.73]);box(0,.73,0,.18,.09,.18,spec.trim)}
  if(spec===SPECS.racer){box(0,.2,.39,.2,.15,.13,[.06,.08,.09]);box(0,.37,-.43,.035,.42,.035,[.1,.1,.12])}
- for(let i=0;i<spec.arms;i++){const a=i*Math.PI*2/spec.arms+Math.PI/4,x=Math.cos(a)*spec.radius,z=Math.sin(a)*spec.radius;box(x*.52,.015,z*.52,.095,.075,spec.radius*.72,spec.paint,1,-a+Math.PI/2);
+ for(let i=0;i<spec.arms;i++){const a=i*Math.PI*2/spec.arms+Math.PI/4,x=Math.cos(a)*spec.radius,z=Math.sin(a)*spec.radius;box(x*.52,.015,z*.52,.12,.095,spec.radius*.9,spec.paint,1,a+Math.PI/2);
  box(x,.05,z,.22,.16,.22,[.12,.14,.18]);box(x,.15,z,.14,.1,.14,spec.trim);
  // counter-rotating blade pair; translucent sweep disk approximates rotor motion blur
- const spin=time*25*(i%2?-1:1);for(let b=0;b<2;b++){const ang=spin+b*Math.PI;box(x+Math.cos(ang)*spec.prop*.46,.22,z+Math.sin(ang)*spec.prop*.46,spec.prop*.95,.014,.065,[.72,.77,.81],.88,-ang)}
+ const spin=time*25*(i%2?-1:1);for(let b=0;b<2;b++){const ang=spin+b*Math.PI;box(x+Math.cos(ang)*spec.prop*.46,.22,z+Math.sin(ang)*spec.prop*.46,spec.prop*.95,.014,.065,[.72,.77,.81],.88,Math.PI/2-ang)}
  box(x,.215,z,spec.prop*1.35,.004,spec.prop*1.35,[.66,.77,.85],.09);
  const blink=(Math.sin(time*5+i*2.7)>0.25)?1:.15;box(x,.25,z,.09,.045,.09,i%2?[.05,.95,.37]:[1,.12,.08],blink)
  }
  // floor reference
- box(0,-1.2,0,3.8,.012,3.8,[.16,.22,.27],.16);
+ box(0,-1.12,0,3.5,.012,3.5,[.16,.22,.27],.13);
  }
  return{frame,dispose(){gl.deleteBuffer(buf);gl.deleteBuffer(nb);gl.deleteProgram(prog)}};
 }
 let current=null,raf=0,observer=null,angle=.5,tilt=-.25,drag=null,renderer=null;
 function dispose(){cancelAnimationFrame(raf);raf=0;if(observer)observer.disconnect();observer=null;if(renderer){renderer.dispose();renderer=null}if(current){current.remove();current=null}}
-function mount(){const host=document.querySelector('.hangar-view');if(!host){if(current)dispose();return}const selected=document.querySelector('.hangar .choice.on');const id=selected?.getAttribute('data-testid')?.replace('drone-','')||'scout';if(current&&current.parentElement===host&&current.dataset.drone===id)return;
+function mount(){const host=document.querySelector('.hangar-view');if(!host){if(current)dispose();return}const selected=document.querySelector('.hangar .choice.on');const id=selected?.getAttribute('data-testid')?.replace('drone-','')||'scout';if(id==="scout"){if(current)dispose();return;}
+ if(current&&current.parentElement===host&&current.dataset.drone===id)return;
  dispose();const spec=SPECS[id]||SPECS.scout,canvas=document.createElement('canvas');canvas.className='skyward-fleet-webgl';canvas.dataset.drone=id;canvas.setAttribute('role','img');canvas.setAttribute('aria-label','Вращающаяся 3D-модель: '+spec.name);host.insertBefore(canvas,host.firstChild);
  try{renderer=createRenderer(canvas)}catch(err){console.warn('[SKYWARD] WebGL preview unavailable:',err);canvas.remove();return}
  current=canvas;angle=.45;tilt=-.22;let last=0;
