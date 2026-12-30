@@ -77,3 +77,53 @@
   transition:color .3s,border-color .3s,background .3s}
 .dmg-hud.bad{color:#ff8f6a;border-color:rgba(255,110,70,.65);background:rgba(30,8,4,.78)}
 @media (prefers-reduced-motion:reduce){.dmg-hud{transition:none}}
+
+
+/* Accessibility and responsive layout: keep primary actions inside their surfaces. */
+.home .main-controls,
+.home .main-controls *{box-sizing:border-box}
+.home .main-controls{min-width:0;max-width:100%}
+.home .main-controls .fly{
+  display:flex;align-items:center;justify-content:center;gap:.65em;
+  width:100%;max-width:100%;min-height:56px;height:auto;
+  padding:14px clamp(16px,2vw,28px);margin:0;
+  white-space:normal;overflow-wrap:anywhere;text-align:center;
+  line-height:1.25;isolation:isolate;position:relative;
+  border-radius:14px;cursor:pointer;
+  transition:transform .18s ease,filter .18s ease,box-shadow .18s ease;
+}
+.home .main-controls .fly > *{position:relative;min-width:0;max-width:100%}
+.home .main-controls .fly:hover{filter:brightness(1.07);transform:translateY(-2px)}
+.home .main-controls .fly:active{transform:translateY(0)}
+.home .main-controls button:focus-visible,
+.hangar .choices .choice:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.home .main-controls .choose{
+  display:flex;align-items:center;flex-wrap:wrap;column-gap:.6em;row-gap:.3em;
+  min-width:0;max-width:100%;height:auto;min-height:44px;
+  overflow-wrap:anywhere;line-height:1.4;text-align:left;
+}
+.home .main-controls .choose > *{min-width:0;max-width:100%}
+.home .main-controls .choose small,
+.home .main-controls .choose em,
+.home .main-controls .choose span + span{
+  opacity:.75;font-size:.86em;line-height:1.4;
+}
+.home .reel-town{min-width:0;max-width:100%;height:auto;min-height:1.68em;overflow:visible;overflow-wrap:anywhere}
+.hangar,.hangar-stats,.hangar-stat{min-width:0;max-width:100%}
+.hangar-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+.hangar-stat{grid-template-columns:minmax(0,auto) minmax(16px,1fr) auto}
+.hangar-stat span{white-space:normal;overflow-wrap:anywhere}
+.hangar .choices{grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr))}
+.hangar .choices .choice{min-width:0;min-height:44px;white-space:normal;overflow-wrap:anywhere}
+.hangar-view{max-width:100%}
+@media (max-width:700px){
+  .home .main-controls{gap:10px}
+  .home .main-controls .fly{min-height:52px;padding:12px 16px}
+  .hangar-stats{grid-template-columns:minmax(0,1fr)}
+  .hangar-view{min-height:150px}
+  .hangar-tag{left:10px;bottom:8px;max-width:calc(100% - 20px)}
+}
+@media (prefers-reduced-motion:reduce){
+  .home .main-controls .fly{transition:none}
+  .home .main-controls .fly:hover{transform:none}
+}
