@@ -110,6 +110,46 @@
     button.addEventListener("click", toggleSound);
     pauseButton = button;
     updateSound();
+
+    const hints = {
+      resume: "Esc", retry: "Enter", exit: "H", "pause-settings": "S",
+      "pause-guide": "F1", "pause-replay": "Y", "pause-sound": "M"
+    };
+    for (const [testid, key] of Object.entries(hints)) {
+      const target = card.querySelector(`[data-testid="${testid}"]`);
+      if (target) target.dataset.key = key;
+    }
+    syncAssist(card);
+    card.addEventListener("click", (event) => {
+      if (event.target.closest?.('[data-testid="hold-mode"],[data-testid="atti-mode"]')) {
+        setTimeout(() => syncAssist(card), 0);
+      }
+    });
+  }
+
+  function syncAssist(card) {
+    const hold = card.querySelector('[data-testid="hold-mode"]');
+    const text = card.querySelector(".assist > div > span");
+    if (!text || !hold) return;
+    const stabilized = hold.getAttribute("aria-pressed") === "true";
+    text.textContent = stabilized
+      ? "Отпускание — автоматическое торможение и удержание горизонта"
+      : "Ручной режим (Акро) — без автовыравнивания и торможения";
+  }
+
+  function pauseHotkeys(event) {
+    if (!document.querySelector(".overlay .pause-card")) return;
+    if (event.metaKey || event.ctrlKey || event.altKey) return;
+    const tag = event.target?.tagName;
+    if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+    const map = { Enter: "retry", KeyH: "exit", KeyS: "pause-settings", F1: "pause-guide", KeyY: "pause-replay", KeyM: "pause-sound" };
+    const testid = map[event.code];
+    if (!testid) return;
+    const target = document.querySelector(`.overlay .pause-card [data-testid="${testid}"]`);
+    if (!target) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    target.click();
   }
 
   function updatePoi(st) {
@@ -260,6 +300,16 @@
     hud.camera.disabled = false;
     hud.camera.textContent = st.fpv ? "Камера · FPV" : "Камера · 3-е лицо";
     hud.camera.setAttribute("aria-pressed", String(!!st.fpv));
+    const ability = document.querySelector('[data-testid="flight-ability"]');
+    if (ability && st.ability) {
+      const label = ability.querySelector("strong");
+      const detail = ability.querySelector("small");
+      if (label) label.textContent = st.ability.label;
+      if (detail) detail.textContent = st.ability.detail;
+      ability.classList.toggle("active", !!st.ability.active);
+      ability.setAttribute("aria-pressed", String(!!st.ability.active));
+      ability.disabled = !!st.ability.disabled;
+    }
     state.camera = st.fpv ? "fpv" : "chase";
     state.mode = st.mode || session()?.sim?.mission?.mode || "free";
 
@@ -318,6 +368,7 @@
     scanTimer = setTimeout(scan, 120);
   }
 
+  window.addEventListener("keydown", pauseHotkeys, true);
   observer = new MutationObserver(scheduleScan);
   observer.observe(document.documentElement, { subtree: true, childList: true });
   scan();

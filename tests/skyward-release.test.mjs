@@ -123,17 +123,30 @@ test("POI footer stays inside the panel and is readable", () => {
   assert.ok(js.includes('"\\n" + nearest.label'));
 });
 
-test('narrow screens keep the POI panel clear of controls and offer rotation guidance', () => {
+test('narrow screens keep the POI panel clear of controls and allow portrait flight', () => {
   const html = read('index.html');
   const css = read('menu-backdrop.css');
   const js = read('assets/skyward-enhancements.js');
-  assert.ok(html.includes('id="skyward-rotate"'), 'portrait guidance must exist in index.html');
+  assert.ok(html.includes('id="skyward-rotate"'), 'rotation helper must remain available');
   assert.ok(html.includes('Поверните устройство'));
   assert.ok(css.includes('@container(max-height:430px)'));
   assert.ok(css.includes('top:136px;left:220px;width:230px'));
-  assert.ok(css.includes('body.skyward-flying #skyward-rotate'));
-  assert.ok(js.includes('skyward-flying'), 'flight class must drive the portrait overlay');
+  assert.ok(css.includes('body.skyward-flying #skyward-rotate{display:none!important}'), 'portrait flight must not be blocked');
+  assert.ok(css.includes('.hud .pad{transform:translateY(-58px)!important}'), 'sticks must clear the telemetry bar');
+  assert.ok(js.includes('skyward-flying'), 'flight class must drive the portrait layout');
   assert.ok(read('assets/hangar-webgl.js').includes('2.0/aspect'), 'hangar camera must fit narrow previews');
+});
+
+test('pause exposes desktop hotkeys and a live controller hint', () => {
+  const css = read('menu-backdrop.css');
+  const js = read('assets/skyward-enhancements.js');
+  for (const token of ['button[data-key]', 'content:attr(data-key)']) assert.ok(css.includes(token), token);
+  for (const token of ['pauseHotkeys', 'syncAssist', 'Ручной режим (Акро)', 'удержание горизонта']) assert.ok(js.includes(token), token);
+});
+
+test('ability card reflects live active/disabled state', () => {
+  const js = read('assets/skyward-enhancements.js');
+  for (const token of ['st.ability.label', 'st.ability.detail', 'ability.classList.toggle("active"', 'ability.disabled']) assert.ok(js.includes(token), token);
 });
 
 test('free-flight HUD copy is readable and starts with a real take-off hint', () => {

@@ -863,3 +863,11 @@
  .hud .act.a-gear em{display:none!important}
  .hud .act .iris{width:38px!important;height:38px!important}
 }
+/* Desktop pause hotkeys: compact keycaps, hidden on touch screens. */
+.stage .pause-card button[data-key]{position:relative;padding-right:2.9em!important}
+.stage .pause-card button[data-key]::before{content:attr(data-key);position:absolute;right:.55em;top:50%;transform:translateY(-50%);min-width:1.8em;padding:.12em .35em;border:1px solid rgba(190,222,242,.36);border-radius:5px;background:rgba(5,13,22,.56);color:#d8ebf7;font:700 9px/1.25 ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:.04em;text-align:center;pointer-events:none}
+.stage .pause-card button.primary[data-key]::before{border-color:rgba(30,45,60,.35);background:rgba(25,32,38,.28);color:#1d2a33}
+@media (hover:none),(pointer:coarse){.stage .pause-card button[data-key]{padding-right:1.15em!important}.stage .pause-card button[data-key]::before{display:none!important}}
+/* Controller mode highlight must follow the same aria state as the hint. */
+.stage .pause-card .control-types button[aria-pressed="true"]{background:rgba(126,192,224,.2)!important;border-color:rgba(148,216,246,.48)!important;color:#f2fbff!important}
+.stage .pause-card button.primary[data-key]::before{background:rgba(7,15,22,.74);border-color:rgba(255,255,255,.28);color:#fff}
