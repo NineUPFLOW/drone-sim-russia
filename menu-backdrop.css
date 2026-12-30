@@ -78,52 +78,64 @@
 .dmg-hud.bad{color:#ff8f6a;border-color:rgba(255,110,70,.65);background:rgba(30,8,4,.78)}
 @media (prefers-reduced-motion:reduce){.dmg-hud{transition:none}}
 
-
-/* Accessibility and responsive layout: keep primary actions inside their surfaces. */
-.home .main-controls,
-.home .main-controls *{box-sizing:border-box}
-.home .main-controls{min-width:0;max-width:100%}
+/* Menu layout repair: preserve original DOM structure and reset inherited flex sizing. */
+.home .plan{min-width:0;max-width:calc(100% - 24px)}
+.home .main-controls{
+  display:flex;flex-direction:column;justify-content:space-between;
+  align-items:stretch;gap:clamp(7px,1.1cqh,14px);
+  width:100%;height:100%;min-width:0;
+}
+.home .main-controls button{box-sizing:border-box;min-width:0;max-width:100%;margin:0}
 .home .main-controls .fly{
-  display:flex;align-items:center;justify-content:center;gap:.65em;
-  width:100%;max-width:100%;min-height:56px;height:auto;
-  padding:14px clamp(16px,2vw,28px);margin:0;
-  white-space:normal;overflow-wrap:anywhere;text-align:center;
-  line-height:1.25;isolation:isolate;position:relative;
-  border-radius:14px;cursor:pointer;
-  transition:transform .18s ease,filter .18s ease,box-shadow .18s ease;
+  flex:0 0 auto;display:flex;align-items:center;justify-content:center;
+  gap:.55em;width:100%;min-height:clamp(48px,8cqh,72px);height:auto;
+  padding:10px 18px;font-size:clamp(17px,2.1vw,30px);
+  line-height:1.15;letter-spacing:.025em;white-space:nowrap;
+  text-align:center;overflow:visible;isolation:isolate;
 }
-.home .main-controls .fly > *{position:relative;min-width:0;max-width:100%}
-.home .main-controls .fly:hover{filter:brightness(1.07);transform:translateY(-2px)}
-.home .main-controls .fly:active{transform:translateY(0)}
-.home .main-controls button:focus-visible,
-.hangar .choices .choice:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.home .main-controls .fly i{flex:none}
+.home .main-controls .fly b{display:inline-flex;align-items:center;gap:.3em;white-space:nowrap;min-width:0}
 .home .main-controls .choose{
-  display:flex;align-items:center;flex-wrap:wrap;column-gap:.6em;row-gap:.3em;
-  min-width:0;max-width:100%;height:auto;min-height:44px;
-  overflow-wrap:anywhere;line-height:1.4;text-align:left;
+  flex:1 1 0;display:flex;flex-direction:row;align-items:center;
+  justify-content:flex-start;gap:clamp(8px,1vw,16px);
+  width:100%;min-height:0;height:auto;padding:6px clamp(10px,1.2vw,18px);
+  overflow:visible;line-height:1.25;text-align:left;
+  white-space:normal;
 }
-.home .main-controls .choose > *{min-width:0;max-width:100%}
-.home .main-controls .choose small,
-.home .main-controls .choose em,
-.home .main-controls .choose span + span{
-  opacity:.75;font-size:.86em;line-height:1.4;
+.home .main-controls .choose>div{
+  display:flex;flex:1 1 auto;min-width:0;max-width:100%;
+  flex-direction:row;flex-wrap:wrap;align-items:center;
+  justify-content:flex-start;gap:3px clamp(8px,.85vw,14px);
+  margin:0;padding:0;line-height:1.25;
 }
-.home .reel-town{min-width:0;max-width:100%;height:auto;min-height:1.68em;overflow:visible;overflow-wrap:anywhere}
+.home .main-controls .choose small{flex:0 0 auto;line-height:1.25;white-space:normal;color:#ffd178}
+.home .main-controls .choose strong{
+  display:inline-flex;flex:0 1 auto;align-items:baseline;flex-wrap:wrap;
+  gap:3px .5em;min-width:0;margin:0;padding:0;
+  line-height:1.25;font-weight:700;color:#fff;white-space:normal;
+  overflow:visible;text-overflow:clip;
+}
+.home .main-controls .choose em{
+  display:inline;font-size:.8em;font-weight:400;color:#b9c9d6;
+  line-height:1.25;white-space:normal;
+}
+.home .main-controls .choose svg{flex:none}
+.home .main-controls .choose svg:last-child{
+  margin-left:auto;margin-right:0;align-self:center;flex:none;
+}
+.home .main-controls button:focus-visible,
+.hangar .choices .choice:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .hangar,.hangar-stats,.hangar-stat{min-width:0;max-width:100%}
 .hangar-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
 .hangar-stat{grid-template-columns:minmax(0,auto) minmax(16px,1fr) auto}
-.hangar-stat span{white-space:normal;overflow-wrap:anywhere}
+.hangar-stat span{white-space:normal}
 .hangar .choices{grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr))}
-.hangar .choices .choice{min-width:0;min-height:44px;white-space:normal;overflow-wrap:anywhere}
-.hangar-view{max-width:100%}
+.hangar .choices .choice{min-width:0;min-height:44px;white-space:normal}
 @media (max-width:700px){
-  .home .main-controls{gap:10px}
-  .home .main-controls .fly{min-height:52px;padding:12px 16px}
+  .home .main-controls{gap:6px}
+  .home .main-controls .fly{font-size:clamp(15px,4vw,22px);min-height:44px;padding:8px 10px}
+  .home .main-controls .choose{gap:6px;padding:5px 8px;font-size:clamp(11px,2.7vw,15px)}
+  .home .main-controls .choose>div{gap:2px 6px}
   .hangar-stats{grid-template-columns:minmax(0,1fr)}
-  .hangar-view{min-height:150px}
-  .hangar-tag{left:10px;bottom:8px;max-width:calc(100% - 20px)}
 }
-@media (prefers-reduced-motion:reduce){
-  .home .main-controls .fly{transition:none}
-  .home .main-controls .fly:hover{transform:none}
-}
+@media (prefers-reduced-motion:reduce){.home .main-controls .fly{transition:none}}
