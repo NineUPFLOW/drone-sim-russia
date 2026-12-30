@@ -29,7 +29,7 @@ function change(){
  if(host!==nextHost){
   dispose();host=nextHost;canvas=document.createElement("canvas");
   canvas.className="skyward-fleet-webgl";canvas.setAttribute("aria-label","Интерактивная 3D-модель дрона");
-  canvas.style.touchAction="none";host.prepend(canvas);host.classList.add("is-live");
+  canvas.style.touchAction="none";host.prepend(canvas);host.classList.add("is-live");const fallback=host.querySelector(".drone3d");if(fallback){fallback.hidden=true;fallback.setAttribute("aria-hidden","true")}
   try{
    renderer=new WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:"high-performance"});
    renderer.setClearColor(0,0);

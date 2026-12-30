@@ -141,3 +141,9 @@ test('free-flight HUD copy is readable and starts with a real take-off hint', ()
   assert.ok(js.includes('Левый стик вверх — взлёт'));
   assert.ok(!js.includes('левоТолкните'), 'old concatenated hint must be gone');
 });
+
+test('hangar hides the static fallback once the live 3D model is mounted', () => {
+  const js = read('assets/hangar-webgl.js');
+  assert.ok(js.includes('fallback.hidden=true'), 'the static drone image must not sit behind the live model');
+  assert.ok(js.includes('host.classList.add("is-live")'));
+});
