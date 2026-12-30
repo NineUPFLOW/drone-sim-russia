@@ -1,5 +1,5 @@
 import {createOriginalDrone,GeometryBuilder,droneMaterials as T,rotorPositions,bladeGeometry,blurGeometry,beamTransform} from "./scene-CJL7qNUR.js";
-import {M as MeshStandardMaterial,c as MeshBasicMaterial,g as Mesh,b as Matrix4} from "./sky-C15sxQmf.js";
+import {M as MeshStandardMaterial,c as MeshBasicMaterial,g as Mesh,b as Matrix4,G as Group,ai as CylinderGeometry} from "./sky-C15sxQmf.js";
 const CONFIG={
  scout:{name:"YJ-4 Разведчик",scale:1,accent:"#47535c",count:4},
  racer:{name:"СТРИЖ-FPV",scale:.92,accent:"#47535c",count:4},
@@ -16,7 +16,7 @@ export function createDroneMesh(droneId="scout",colorHex){
  const accent=/^#[0-9a-f]{6}$/i.test(requested||"")?requested:config.accent;
  const original=createOriginalDrone({scale:config.scale,accent});
  const root=original.root;root.name=config.name;
- const added=[],rotors=[];
+ const added=[],rotors=[];let payload,box,cable;
  // Broad, independent painted surfaces remain legible on every airframe.
  // GeometryBuilder uses millimetres and converts them to metres at build().
  const paint=new GeometryBuilder();
@@ -62,8 +62,15 @@ export function createDroneMesh(droneId="scout",colorHex){
    for(const side of [-1,1]){beam(structure,T.graphite,[side*65,-10,-65],[side*65,-67,-65],4.5);beam(structure,T.graphite,[side*65,-67,-65],[side*65,-67,75],5)}
  }else if(id==="cargo"){
    structure.block(T.graphite,[0,18,0],[122,29,133],[0,0,0],16);
-   structure.block(T.ash,[0,-102,0],[120,65,136],[0,0,0],9);
-   details.block(T.orange,[0,-105,-70],[100,13,8],[0,0,0],2);
+   payload=new Group();payload.position.y=-.035;root.add(payload);
+   box=new Group();box.position.y=-.067;payload.add(box);
+   const cargoFrame=new GeometryBuilder();
+   cargoFrame.block(T.ash,[0,0,0],[120,65,136],[0,0,0],9);
+   cargoFrame.block(T.orange,[0,-4,-70],[100,13,8],[0,0,0],2);
+   const cargoMesh=new Mesh(cargoFrame.build(),new MeshStandardMaterial({vertexColors:true,roughness:.48,metalness:.25,side:2}));
+   box.add(cargoMesh);added.push(cargoMesh);
+   cable=new Mesh(new CylinderGeometry(.0018,.0018,1,8),new MeshStandardMaterial({color:0x55595e,roughness:.55,metalness:.45}));
+   cable.position.y=-.0335;cable.scale.y=.067;payload.add(cable);added.push(cable);
    for(const side of [-1,1]){beam(structure,T.alloy,[side*73,-25,-85],[side*73,-73,-85],5);beam(structure,T.alloy,[side*73,-73,-85],[side*73,-73,85],6)}
  }else if(id==="long"){
    structure.block(T.fog,[0,12,0],[68,33,175],[0,0,0],26);
@@ -89,8 +96,9 @@ export function createDroneMesh(droneId="scout",colorHex){
  make(details,new MeshStandardMaterial({vertexColors:true,roughness:.34,metalness:.36,side:2}));
  make(optics,new MeshStandardMaterial({vertexColors:true,roughness:.13,metalness:.26,side:2}));
  let disposed=false;
- return {root,id,update(time,throttle=0.25,tilt=0,roll=0,yaw=0,battery=100,wind=0){
+ return {root,id,createDroppedPayload(){return box?.clone(true)},update(time,throttle=0.25,tilt=0,roll=0,yaw=0,battery=100,wind=0,ability){
   if(disposed)return;original.update(time,throttle,tilt,roll,yaw,battery,wind);
+  if(payload){const length=ability?.cable??0;payload.visible=ability?.cargoMode!=="released";payload.rotation.set(ability?.swingZ??0,0,-(ability?.swingX??0));box.position.y=-.067-length;cable.scale.y=.067+length;cable.position.y=-cable.scale.y/2}
   for(const item of rotors){item.mesh.rotation.y=time*42*item.spin;item.blur.rotation.y=-time*15*item.spin;item.blur.visible=throttle>.12}
  },dispose(){
   if(disposed)return;disposed=true;original.dispose();
