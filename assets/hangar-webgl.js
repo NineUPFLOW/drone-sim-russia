@@ -1,0 +1,76 @@
+import {DroneFactory} from "./drone-factory.js";
+import {aE as WebGLRenderer,aF as Scene,aG as PerspectiveCamera,aO as DirectionalLight,aP as HemisphereLight} from "./sky-C15sxQmf.js";
+const IDS=["scout","racer","cine","cargo","long"];
+let host=null,canvas=null,renderer=null,scene=null,camera=null,model=null,frameId=0;
+let active="",yaw=.58,pitch=-.45,drag=null,previous=0;
+function dispose(){
+ cancelAnimationFrame(frameId);frameId=0;
+ if(model){scene?.remove(model.root);model.dispose();model=null}
+ if(renderer){renderer.dispose();renderer.forceContextLoss();renderer=null}
+ if(canvas){canvas.remove();canvas=null}
+ scene=null;camera=null;host=null;
+}
+function selectId(){
+ const button=document.querySelector(".hangar .choice.on");
+ const id=button?.getAttribute("data-testid")?.replace(/^drone-/,"");
+ return IDS.includes(id)?id:"scout";
+}
+function change(){
+ const nextHost=document.querySelector(".hangar-view"),id=selectId();
+ if(!nextHost){if(host)dispose();return}
+ if(host===nextHost&&id===active&&model)return;
+ if(host!==nextHost){
+  dispose();host=nextHost;canvas=document.createElement("canvas");
+  canvas.className="skyward-fleet-webgl";canvas.setAttribute("aria-label","Интерактивная 3D-модель дрона");
+  canvas.style.touchAction="none";host.prepend(canvas);
+  try{
+   renderer=new WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:"high-performance"});
+   renderer.setClearColor(0,0);
+   scene=new Scene();camera=new PerspectiveCamera(45,1,.01,20);
+   const key=new DirectionalLight(0xffffff,3);key.position.set(1.7,2.4,2.8);scene.add(key);
+   const rim=new DirectionalLight(0x9acfff,2);rim.position.set(-2,1.3,-1.7);scene.add(rim);
+   scene.add(new HemisphereLight(0xcfe8ff,0x263346,2.2));
+   canvas.addEventListener("pointerdown",e=>{drag={x:e.clientX,y:e.clientY,yaw,pitch};canvas.setPointerCapture(e.pointerId)});
+   canvas.addEventListener("pointermove",e=>{if(!drag)return;yaw=drag.yaw+(e.clientX-drag.x)*.009;pitch=Math.max(-1.1,Math.min(.2,drag.pitch+(e.clientY-drag.y)*.007))});
+   canvas.addEventListener("pointerup",()=>drag=null);
+   canvas.addEventListener("pointercancel",()=>drag=null);
+   canvas.addEventListener("wheel",e=>{e.preventDefault();zoom=Math.max(.65,Math.min(1.65,zoom+e.deltaY*.0007))},{passive:false});
+  }catch(error){console.error("[Ангар] Ошибка WebGL:",error);dispose();return}
+ }
+ active=id;window.SELECTED_DRONE_ID=id;
+ try{localStorage.setItem("skyward.selectedDroneId",id)}catch(error){console.warn("[Ангар] Не удалось сохранить выбор:",error)}
+ if(model){scene.remove(model.root);model.dispose();model=null}
+ try{model=DroneFactory.createDroneMesh(id,window.skywardDroneColor?.[id]);scene.add(model.root)}
+ catch(error){console.error("[Ангар] Ошибка создания модели:",error);
+  try{model=DroneFactory.createDroneMesh("scout");scene.add(model.root)}
+  catch(fallbackError){console.error("[Ангар] Ошибка резервной модели:",fallbackError);return}
+ }
+ if(!frameId)frameId=requestAnimationFrame(tick);
+}
+let zoom=1;
+function tick(ms){
+ frameId=0;
+ if(!canvas||!renderer||!model||!scene)return;
+ try{
+  const {width,height}=canvas.getBoundingClientRect();
+  if(width>0&&height>0){
+   renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+   renderer.setSize(width,height,false);
+   camera.aspect=width/height;camera.updateProjectionMatrix();
+   const seconds=ms*.001,dt=previous?Math.min((ms-previous)*.001,.05):0;previous=ms;
+   if(!drag)yaw+=dt*.15;
+   model.root.rotation.set(pitch+Math.sin(seconds*.7)*.016,yaw,Math.sin(seconds*.8)*.02);
+   model.root.position.y=Math.sin(seconds*1.25)*.012;
+   model.update(seconds,.3);
+   camera.position.set(0,.15,.84*zoom);camera.lookAt(0,0,0);
+   renderer.render(scene,camera);
+  }
+ }catch(error){console.error("[Ангар] Ошибка кадра:",error);
+  try{if(model?.id!=="scout"){scene.remove(model.root);model.dispose();model=DroneFactory.createDroneMesh("scout");scene.add(model.root)}}catch(fallbackError){console.error("[Ангар] Ошибка восстановления:",fallbackError)}
+ }
+ if(canvas&&renderer)frameId=requestAnimationFrame(tick);
+}
+const observer=new MutationObserver(change);
+observer.observe(document.documentElement,{subtree:true,childList:true,attributes:true,attributeFilter:["class"]});
+change();
+window.addEventListener("pagehide",dispose,{once:true});
