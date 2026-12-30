@@ -38,6 +38,24 @@ function change(){
   }catch(error){console.error("[Ангар] Ошибка WebGL:",error);dispose();return}
  }
  active=id;window.SELECTED_DRONE_ID=id;
+ let palette=host.querySelector(".skyward-paint-picker");
+ if(!palette){
+  palette=document.createElement("div");palette.className="skyward-paint-picker";
+  palette.setAttribute("aria-label","Раскраска дрона");host.append(palette);
+ }
+ const paints=["#7fd4ff","#ff8a3d","#c9b6ff","#ffd257","#7dffb0"];
+ palette.replaceChildren(...paints.map(color=>{
+  const button=document.createElement("button");button.type="button";button.className="skyward-paint";
+  button.style.backgroundColor=color;button.title="Выбрать раскраску "+color;
+  button.setAttribute("aria-label","Раскраска "+color);
+  button.addEventListener("click",()=>{
+   try{localStorage.setItem("skyward.droneColor."+active,color)}catch(error){console.warn("[Ангар] Сохранение цвета:",error)}
+   if(model){scene.remove(model.root);model.dispose()}
+   try{model=DroneFactory.createDroneMesh(active,color);scene.add(model.root)}
+   catch(error){console.error("[Ангар] Не удалось сменить цвет:",error);model=DroneFactory.createDroneMesh("scout");scene.add(model.root)}
+  });
+  return button;
+ }));
  try{localStorage.setItem("skyward.selectedDroneId",id)}catch(error){console.warn("[Ангар] Не удалось сохранить выбор:",error)}
  if(model){scene.remove(model.root);model.dispose();model=null}
  try{model=DroneFactory.createDroneMesh(id,window.skywardDroneColor?.[id]);scene.add(model.root)}
