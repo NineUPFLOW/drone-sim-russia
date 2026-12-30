@@ -4,7 +4,7 @@ import {GeometryBuilder,droneMaterials as materials} from "./scene-CJL7qNUR.js";
 const IDS=["scout","racer","cine","cargo","long"];
 let host=null,canvas=null,renderer=null,scene=null,camera=null,model=null,frameId=0;
 let active="",yaw=-.65,pitch=-.3,drag=null,previous=0;
-const PAINTS=[{name:"Графитовый карбон",hex:"#47535c"},{name:"Арктический белый",hex:"#d8e0df"},{name:"Тактический оливковый",hex:"#66715b"},{name:"Спасательный оранжевый",hex:"#d97738"},{name:"Песочный пустынный",hex:"#b9a17c"}];
+const PAINTS=[{name:"Графитовый карбон",hex:"#2b2f36"},{name:"Арктический белый",hex:"#e2e8f0"},{name:"Тактический оливковый",hex:"#4b5335"},{name:"Спасательный оранжевый",hex:"#ea580c"},{name:"Песочный пустынный",hex:"#c2a878"}];
 function dispose(){
  cancelAnimationFrame(frameId);frameId=0;
  if(model){scene?.remove(model.root);model.dispose();model=null}
