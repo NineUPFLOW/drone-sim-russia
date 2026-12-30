@@ -2,10 +2,10 @@ import {createOriginalDrone,GeometryBuilder,droneMaterials as T,rotorPositions,b
 import {M as MeshStandardMaterial,c as MeshBasicMaterial,g as Mesh,b as Matrix4,G as Group,ai as CylinderGeometry} from "./sky-C15sxQmf.js";
 const CONFIG={
  scout:{name:"YJ-4 Разведчик",scale:1,accent:"#7fd4ff",count:4},
- racer:{name:"СТРИЖ-FPV",scale:.92,accent:"#47535c",count:4},
- cine:{name:"АЛТАЙ C8",scale:1.08,accent:"#47535c",count:8},
- cargo:{name:"ГРУЗ-800",scale:1.13,accent:"#47535c",count:8},
- long:{name:"КУРЬЕР LR",scale:1,accent:"#47535c",count:4}
+ racer:{name:"СТРИЖ-FPV",scale:.92,accent:"#2b2f36",count:4},
+ cine:{name:"АЛТАЙ C8",scale:1.08,accent:"#e2e8f0",count:8},
+ cargo:{name:"ГРУЗ-800",scale:1.13,accent:"#ea580c",count:8},
+ long:{name:"КУРЬЕР LR",scale:1,accent:"#c2a878",count:4}
 };
 const ALIASES={yj4:"scout",strizh:"racer",altay:"cine",gruz:"cargo",courier:"long"};
 export function normalizeDroneId(id){const key=String(id||"scout").toLowerCase();return CONFIG[key]?key:ALIASES[key]||"scout"}
@@ -19,10 +19,10 @@ export function createDroneMesh(droneId="scout",colorHex){
  // The survey airframe is only correct for YJ-4. Other classes hide it and
  // build their own silhouette below, so the fleet does not share one body.
  if(id!=="scout"){
-  for(const name of ["Airframe","Stabilized camera"]){const part=original.root.getObjectByName(name);if(part)part.visible=false}
+  for(const name of ["Airframe","Stabilized camera","Navigation and status lamps"]){const part=original.root.getObjectByName(name);if(part)part.visible=false}
   if(id!=="racer")for(const name of ["CW propellers","CCW propellers","Rotor exposure"]){const part=original.root.getObjectByName(name);if(part)part.visible=false}
  }
- const added=[],rotors=[];let payload,box,cable;
+ const added=[],rotors=[],navLights=[];let payload,box,cable;
  // Broad, independent painted surfaces remain legible on every airframe.
  // GeometryBuilder uses millimetres and converts them to metres at build().
  const paint=id==="scout"?null:new GeometryBuilder();
@@ -106,11 +106,20 @@ export function createDroneMesh(droneId="scout",colorHex){
  make(structure,new MeshStandardMaterial({vertexColors:true,roughness:.48,metalness:.28,side:2}));
  make(details,new MeshStandardMaterial({vertexColors:true,roughness:.34,metalness:.36,side:2}));
  make(optics,new MeshStandardMaterial({vertexColors:true,roughness:.13,metalness:.26,side:2}));
+ if(id!=="scout"){
+  const hullSpan=id==="long"?78:id==="cargo"?135:id==="cine"?123:86,span=id==="long"?177:id==="cargo"?142:id==="cine"?125:105;
+  for(const [side,color,phase] of [[-1,0xff3b30,0],[1,0x35e08a,1.7]]){
+   const light=new Mesh(new CylinderGeometry(.005,.005,.013,8),new MeshBasicMaterial({color,toneMapped:false}));
+   light.position.set(side*hullSpan*.44*.001,.046,-span*.47*.001);
+   root.add(light);added.push(light);navLights.push({mesh:light,phase});
+  }
+ }
  let disposed=false;
  return {root,id,createDroppedPayload(){return box?.clone(true)},update(time,throttle=0.25,tilt=0,roll=0,yaw=0,battery=100,wind=0,ability){
   if(disposed)return;original.update(time,throttle,tilt,roll,yaw,battery,wind);
   if(payload){const length=ability?.cable??0;payload.visible=ability?.cargoMode!=="released";payload.rotation.set(ability?.swingZ??0,0,-(ability?.swingX??0));box.position.y=-.067-length;cable.scale.y=.067+length;cable.position.y=-cable.scale.y/2}
   for(const item of rotors){item.mesh.rotation.y=time*42*item.spin;item.blur.rotation.y=-time*15*item.spin;item.blur.visible=throttle>.12}
+  for(const item of navLights)item.mesh.visible=Math.sin(time*3.2+item.phase)>-.25;
  },dispose(){
   if(disposed)return;disposed=true;original.dispose();
   for(const mesh of added){mesh.geometry.dispose();mesh.material.dispose()}
