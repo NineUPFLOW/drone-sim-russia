@@ -11,7 +11,9 @@ const ALIASES={yj4:"scout",strizh:"racer",altay:"cine",gruz:"cargo",courier:"lon
 export function normalizeDroneId(id){const key=String(id||"scout").toLowerCase();return CONFIG[key]?key:ALIASES[key]||"scout"}
 export function createDroneMesh(droneId="scout",colorHex){
  const id=normalizeDroneId(droneId),config=CONFIG[id];
- const accent=/^#[0-9a-f]{6}$/i.test(colorHex||"")?colorHex:config.accent;
+ let savedColor="";try{savedColor=localStorage.getItem("skyward.droneColor."+id)||""}catch{}
+ const requested=colorHex&&colorHex!==config.accent?colorHex:savedColor||colorHex;
+ const accent=/^#[0-9a-f]{6}$/i.test(requested||"")?requested:config.accent;
  const original=createOriginalDrone({scale:config.scale,accent});
  const root=original.root;root.name=config.name;
  const added=[],rotors=[];
