@@ -1,7 +1,7 @@
 import {createOriginalDrone,GeometryBuilder,droneMaterials as T,rotorPositions,bladeGeometry,blurGeometry,beamTransform} from "./scene-CJL7qNUR.js";
 import {M as MeshStandardMaterial,c as MeshBasicMaterial,g as Mesh,b as Matrix4,G as Group,ai as CylinderGeometry} from "./sky-C15sxQmf.js";
 const CONFIG={
- scout:{name:"YJ-4 Разведчик",scale:1,accent:"#47535c",count:4},
+ scout:{name:"YJ-4 Разведчик",scale:1,accent:"#7fd4ff",count:4},
  racer:{name:"СТРИЖ-FPV",scale:.92,accent:"#47535c",count:4},
  cine:{name:"АЛТАЙ C8",scale:1.08,accent:"#47535c",count:8},
  cargo:{name:"ГРУЗ-800",scale:1.13,accent:"#47535c",count:8},
@@ -25,7 +25,8 @@ export function createDroneMesh(droneId="scout",colorHex){
  const added=[],rotors=[];let payload,box,cable;
  // Broad, independent painted surfaces remain legible on every airframe.
  // GeometryBuilder uses millimetres and converts them to metres at build().
- const paint=new GeometryBuilder();
+ const paint=id==="scout"?null:new GeometryBuilder();
+ if(paint){
  const hull=id==="racer"?[86,15,105]:id==="cargo"?[135,34,142]:id==="cine"?[123,30,125]:id==="long"?[78,37,177]:[100,30,126];
  const centerY=id==="racer"?37:id==="long"?39:29;
  paint.block(T.pearl,[0,centerY,0],hull,[0,0,0],Math.min(hull[1]*.45,12));
@@ -47,6 +48,7 @@ export function createDroneMesh(droneId="scout",colorHex){
  const paintedMesh=new Mesh(paint.build(),paintedMaterial);
  paintedMesh.name="Aircraft paint — hull, fairings, nose and motor caps";
  paintedMesh.castShadow=true;root.add(paintedMesh);added.push(paintedMesh);
+ }
  const structure=new GeometryBuilder(),details=new GeometryBuilder(),optics=new GeometryBuilder();
  const beam=(builder,material,start,end,width)=>{
    const {matrix,length}=beamTransform(start,end);

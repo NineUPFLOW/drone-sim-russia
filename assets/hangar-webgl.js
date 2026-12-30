@@ -127,7 +127,7 @@ function tick(ms){
    model.root.rotation.set(pitch+Math.sin(seconds*.7)*.016,yaw,Math.sin(seconds*.8)*.02);
    model.root.position.y=baseLift+Math.sin(seconds*1.25)*.012;
    model.update(seconds,.3);
-   const aspect=Math.max(.4,canvas.clientWidth/Math.max(1,canvas.clientHeight)),fit=Math.max(1,2.0/aspect);camera.position.set(.14*zoom*fitScale*fit,baseLift+.102*fitScale*fit,.325*zoom*fitScale*fit);camera.lookAt(0,baseLift+.014*fitScale,0);
+   const aspect=Math.max(.4,canvas.clientWidth/Math.max(1,canvas.clientHeight)),fit=Math.max(1,2.0/aspect);camera.position.set(.315*zoom*fitScale*fit,baseLift+.128*fitScale*fit,.185*zoom*fitScale*fit);camera.lookAt(0,baseLift+.012*fitScale,0);
    renderer.render(scene,camera);
   }
  }catch(error){console.error("[Ангар] Ошибка кадра:",error);

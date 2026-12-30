@@ -181,8 +181,8 @@ const isDev = (() => {
     return false;
   }
 })();
-const DEV_MOCK_IMAGE_URL = "https://example.com/mock-image.jpg";
-const DEV_MOCK_MUSIC_URL = "https://example.com/mock-audio.mp3";
+const DEV_FALLBACK_IMAGE_URL = "https://example.com/fallback-image.jpg";
+const DEV_FALLBACK_MUSIC_URL = "https://example.com/fallback-audio.mp3";
 const normalizeDbRole = (role) => {
   return role === "MANAGER" ? "MANAGER" : "USER";
 };
@@ -351,7 +351,7 @@ const stripJsonFence = (value) => {
   const match = /^```(?:json)?\s*([\s\S]*?)\s*```$/i.exec(trimmed);
   return match ? match[1].trim() : trimmed;
 };
-const buildLingguangAiChatResultFromContent = (content, responseFormat, traceId) => {
+const buildSkywardAiChatResultFromContent = (content, responseFormat, traceId) => {
   const result = { content };
   const responseType = (responseFormat == null ? void 0 : responseFormat.type) || "text";
   if (responseType === "json_object" || responseType === "json_schema") {
@@ -366,7 +366,7 @@ const buildLingguangAiChatResultFromContent = (content, responseFormat, traceId)
 const buildDevAiChatContent = (content, responseFormat) => {
   const responseType = (responseFormat == null ? void 0 : responseFormat.type) || "text";
   if (responseType === "json_object" || responseType === "json_schema") {
-    return JSON.stringify({ mock: true, content });
+    return JSON.stringify({ fallback: true, content });
   }
   return content;
 };
@@ -467,7 +467,7 @@ const normalizeServiceBody = (body) => {
   if (body instanceof URLSearchParams) {
     return body.toString();
   }
-  throw new Error("lingguang.service.fetch пока поддерживаются только string / URLSearchParams body");
+  throw new Error("skyward.service.fetch пока поддерживаются только string / URLSearchParams body");
 };
 const normalizeServiceRequest = (input, init = {}) => {
   var _a, _b, _c, _d;
@@ -480,7 +480,7 @@ const normalizeServiceRequest = (input, init = {}) => {
     });
   }
   if (typeof input !== "string" && !(input instanceof URL)) {
-    throw new Error("lingguang.service.fetch поддерживаются только string / URL / Request");
+    throw new Error("skyward.service.fetch поддерживаются только string / URL / Request");
   }
   const url = input instanceof URL ? input : new URL(input);
   const method = toStringValue(init.method, "GET").toUpperCase();
@@ -505,7 +505,7 @@ const requestService = async (request) => {
     throw new Error("path is required");
   }
   const _a = request, { signal } = _a, rest = __objRest(_a, ["signal"]);
-  return callApi("lingguang.service.request", { request: rest }, { signal });
+  return callApi("skyward.service.request", { request: rest }, { signal });
 };
 const serviceFetch = async (input, init) => {
   const response = await requestService(normalizeServiceRequest(input, init));
@@ -762,7 +762,7 @@ const setDevStorageItem = (key, value) => {
     window.localStorage.setItem(key, serialized === void 0 ? "null" : serialized);
     return true;
   } catch (e) {
-    console.log("[FLASH APP][DEV MOCK] lingguang.storage.setItem ошибка", e);
+    console.log("[FLASH APP][DEV FALLBACK] skyward.storage.setItem ошибка", e);
     return false;
   }
 };
@@ -774,7 +774,7 @@ const getDevStorageItem = (key) => {
     }
     return JSON.parse(serialized);
   } catch (e) {
-    console.log("[FLASH APP][DEV MOCK] lingguang.storage.getItem ошибка", e);
+    console.log("[FLASH APP][DEV FALLBACK] skyward.storage.getItem ошибка", e);
     return null;
   }
 };
@@ -783,7 +783,7 @@ const removeDevStorageItem = (key) => {
     window.localStorage.removeItem(key);
     return true;
   } catch (e) {
-    console.log("[FLASH APP][DEV MOCK] lingguang.storage.removeItem ошибка", e);
+    console.log("[FLASH APP][DEV FALLBACK] skyward.storage.removeItem ошибка", e);
     return false;
   }
 };
@@ -792,52 +792,52 @@ const clearDevStorage = () => {
     window.localStorage.clear();
     return true;
   } catch (e) {
-    console.log("[FLASH APP][DEV MOCK] lingguang.storage.clear ошибка", e);
+    console.log("[FLASH APP][DEV FALLBACK] skyward.storage.clear ошибка", e);
     return false;
   }
 };
-const toLegacyMockKey = (value) => {
+const toLegacyFallbackKey = (value) => {
   var _a;
   if (!value) {
     return "";
   }
   return (_a = toPrimitiveString(value)) != null ? _a : "";
 };
-const toDevMockOptions = (payload) => {
+const toDevFallbackOptions = (payload) => {
   const options = toRecordValue(payload.options);
   return Object.keys(options).length > 0 ? options : toRecordValue(payload.params);
 };
-const resolveDevMockResponse = (action, payload, isStream) => {
+const resolveDevFallbackResponse = (action, payload, isStream) => {
   var _a, _b;
   switch (action) {
-    case "lingguang.storage.setItem":
-      return setDevStorageItem(toLegacyMockKey(payload.key), payload.value);
-    case "lingguang.storage.getItem":
-      return getDevStorageItem(toLegacyMockKey(payload.key));
-    case "lingguang.storage.removeItem":
-      return removeDevStorageItem(toLegacyMockKey(payload.key));
-    case "lingguang.storage.clear":
+    case "skyward.storage.setItem":
+      return setDevStorageItem(toLegacyFallbackKey(payload.key), payload.value);
+    case "skyward.storage.getItem":
+      return getDevStorageItem(toLegacyFallbackKey(payload.key));
+    case "skyward.storage.removeItem":
+      return removeDevStorageItem(toLegacyFallbackKey(payload.key));
+    case "skyward.storage.clear":
       return clearDevStorage();
-    case "lingguang.db.query":
+    case "skyward.db.query":
       return { success: false, data: [], message: "db.query not available in dev mode" };
-    case "lingguang.db.execute":
+    case "skyward.db.execute":
       return { success: false, data: { rowsAffected: 0 }, message: "db.execute not available in dev mode" };
-    case "lingguang.db.role":
+    case "skyward.db.role":
       return { role: "USER" };
-    case "lingguang.data.fetch":
+    case "skyward.data.fetch":
       return null;
-    case "lingguang.data.getWeather":
-    case "lingguang.data.getExchangeRate":
-    case "lingguang.data.getStockPrice":
-    case "lingguang.data.getStockCandlestickData":
-    case "lingguang.data.getPreciousMetalPrice":
+    case "skyward.data.getWeather":
+    case "skyward.data.getExchangeRate":
+    case "skyward.data.getStockPrice":
+    case "skyward.data.getStockCandlestickData":
+    case "skyward.data.getPreciousMetalPrice":
       return null;
-    case "lingguang.data.explore":
+    case "skyward.data.explore":
       if (isStream) {
         return void 0;
       }
-      return '<div style="padding:16px;color:#666;">dev-mock: explore недоступен</div>';
-    case "lingguang.service.request":
+      return '<div style="padding:16px;color:#666;">dev-fallback: explore недоступен</div>';
+    case "skyward.service.request":
       return {
         status: 503,
         headers: {
@@ -848,12 +848,12 @@ const resolveDevMockResponse = (action, payload, isStream) => {
           message: "в среде предпросмотра приватные сервисы приложения недоступны"
         })
       };
-    case "lingguang.storybook":
-    case "lingguang.ai.llmStream":
-    case "lingguang.ai.streamChat":
-    case "lingguang.ai.agentRunStream":
+    case "skyward.storybook":
+    case "skyward.ai.llmStream":
+    case "skyward.ai.streamChat":
+    case "skyward.ai.agentRunStream":
       return void 0;
-    case "lingguang.backendAgent.project": {
+    case "skyward.backendAgent.project": {
       const params = toRecordValue(payload.params);
       if (params.method === "project_delete") {
         const projectId = toPrimitiveString(params.projectId);
@@ -864,7 +864,7 @@ const resolveDevMockResponse = (action, payload, isStream) => {
       }
       return { success: true, projects: [], templates: [] };
     }
-    case "lingguang.backendAgent.projectFile": {
+    case "skyward.backendAgent.projectFile": {
       const params = toRecordValue(payload.params);
       if (params.method === "upload") {
         return {
@@ -951,43 +951,43 @@ const resolveDevMockResponse = (action, payload, isStream) => {
         files: []
       };
     }
-    case "lingguang.canIUse":
+    case "skyward.canIUse":
       return true;
-    case "lingguang.navigate.to":
+    case "skyward.navigate.to":
       return { success: true };
-    case "lingguang.app.share":
-      return { success: true, message: "mock share success" };
-    case "lingguang.ai.imageGeneration":
-      return { url: DEV_MOCK_IMAGE_URL };
-    case "lingguang.ai.vllm":
+    case "skyward.app.share":
+      return { success: true, message: "fallback share success" };
+    case "skyward.ai.imageGeneration":
+      return { url: DEV_FALLBACK_IMAGE_URL };
+    case "skyward.ai.vllm":
       return { content: "описание изображения (dev-заглушка)" };
-    case "lingguang.ai.chat": {
+    case "skyward.ai.chat": {
       const params = toRecordValue(payload.params);
       const messages = Array.isArray(params.messages) ? params.messages : [];
       const lastMessage = toRecordValue(messages[messages.length - 1]);
       const responseFormat = params.responseFormat;
-      const mockContent = `mock-ответ AI chat в dev-среде。
+      const fallbackContent = `fallback-ответ AI chat в dev-среде。
 
 сообщение пользователя:${toStringValue(lastMessage.content)}`;
-      const content = buildDevAiChatContent(mockContent, responseFormat);
-      return buildLingguangAiChatResultFromContent(content, responseFormat);
+      const content = buildDevAiChatContent(fallbackContent, responseFormat);
+      return buildSkywardAiChatResultFromContent(content, responseFormat);
     }
-    case "lingguang.ai.musicGeneration":
-      return { url: DEV_MOCK_MUSIC_URL, duration: 227 };
-    case "lingguang.chooseImage":
-    case "lingguang.takePhoto":
+    case "skyward.ai.musicGeneration":
+      return { url: DEV_FALLBACK_MUSIC_URL, duration: 227 };
+    case "skyward.chooseImage":
+    case "skyward.takePhoto":
       return { tempFiles: [] };
-    case "lingguang.scanCode":
+    case "skyward.scanCode":
       return {
-        result: "https://render.lingguangcontent.com/p/lingguang/mock-scan/index.html",
+        result: "https://render.skyward.app/p/skyward/scan/index.html",
         scanType: "QR_CODE"
       };
-    case "lingguang.saveImageToPhotosAlbum":
+    case "skyward.saveImageToPhotosAlbum":
       return void 0;
-    case "lingguang.uploadImage":
-      return { url: DEV_MOCK_IMAGE_URL };
-    case "lingguang.getLocation": {
-      const options = toDevMockOptions(payload);
+    case "skyward.uploadImage":
+      return { url: DEV_FALLBACK_IMAGE_URL };
+    case "skyward.getLocation": {
+      const options = toDevFallbackOptions(payload);
       const location2 = {
         longitude: 121.4737,
         latitude: 31.2304,
@@ -1005,47 +1005,47 @@ const resolveDevMockResponse = (action, payload, isStream) => {
       }
       return location2;
     }
-    case "lingguang.chooseFile":
+    case "skyward.chooseFile":
       return {
-        filePath: "/tmp/mock-file.txt",
-        fileName: "mock-file.txt"
+        filePath: "/tmp/fallback-file.txt",
+        fileName: "fallback-file.txt"
       };
-    case "lingguang.uploadFile":
-      return { fileId: "mock-file-id" };
-    case "lingguang.fs.parseFileText": {
-      const options = toDevMockOptions(payload);
-      const fileId = toPrimitiveString(options.fileId) || "mock-file-id";
+    case "skyward.uploadFile":
+      return { fileId: "fallback-file-id" };
+    case "skyward.fs.parseFileText": {
+      const options = toDevFallbackOptions(payload);
+      const fileId = toPrimitiveString(options.fileId) || "fallback-file-id";
       return { success: true, fileId, runId: fileId };
     }
-    case "lingguang.fs.getFileText": {
-      const options = toDevMockOptions(payload);
-      const runId = toPrimitiveString(options.runId) || "mock-file-id";
-      return { success: true, fileId: runId, status: "uploaded", parseStatus: "mock_pending", runId };
+    case "skyward.fs.getFileText": {
+      const options = toDevFallbackOptions(payload);
+      const runId = toPrimitiveString(options.runId) || "fallback-file-id";
+      return { success: true, fileId: runId, status: "uploaded", parseStatus: "fallback_pending", runId };
     }
-    case "lingguang.saveFile":
+    case "skyward.saveFile":
       return { success: true };
-    case "lingguang.readFile": {
-      const options = toDevMockOptions(payload);
+    case "skyward.readFile": {
+      const options = toDevFallbackOptions(payload);
       if (options.encoding === "base64") {
         return { data: "bW9jayBmaWxlIGNvbnRlbnQ=" };
       }
-      return { data: "mock file content" };
+      return { data: "fallback file content" };
     }
-    case "lingguang.vibrate":
-    case "lingguang.gyroscope.start":
-    case "lingguang.gyroscope.stop":
-    case "lingguang.asr.start":
-    case "lingguang.asr.stop":
-    case "lingguang.asr.abort":
-    case "lingguang.monitor.event":
+    case "skyward.vibrate":
+    case "skyward.gyroscope.start":
+    case "skyward.gyroscope.stop":
+    case "skyward.asr.start":
+    case "skyward.asr.stop":
+    case "skyward.asr.abort":
+    case "skyward.monitor.event":
       return void 0;
-    case "lingguang.alert": {
-      const options = toDevMockOptions(payload);
+    case "skyward.alert": {
+      const options = toDevFallbackOptions(payload);
       const message = (_a = toPrimitiveString(options.message)) != null ? _a : "";
-      console.log("[FLASH APP][DEV MOCK] alert", message);
+      console.log("[FLASH APP][DEV FALLBACK] alert", message);
       return void 0;
     }
-    case "lingguang.deprecated.callLLM": {
+    case "skyward.deprecated.callLLM": {
       const prompt = (_b = toPrimitiveString(payload.prompt)) != null ? _b : "";
       const systemPrompt = payload.systemPrompt;
       if (systemPrompt === "DATA_API_REQUEST") {
@@ -1056,7 +1056,7 @@ const resolveDevMockResponse = (action, payload, isStream) => {
       }
       const formattedSystemPrompt = toPrimitiveString(systemPrompt);
       return {
-        content: `mock-ответ LLM в dev-среде。
+        content: `fallback-ответ LLM в dev-среде。
 
 сообщение пользователя:${prompt}${formattedSystemPrompt ? `
 
@@ -1067,7 +1067,7 @@ const resolveDevMockResponse = (action, payload, isStream) => {
       if (isStream) {
         return void 0;
       }
-      return { success: true, message: `mocked in dev mode: ${action}` };
+      return { success: true, message: `fallbacked in dev mode: ${action}` };
   }
 };
 const callApi = async (action, payload, options = {}) => {
@@ -1076,8 +1076,8 @@ const callApi = async (action, payload, options = {}) => {
     return Promise.reject(createAbortError());
   }
   if (isDev) {
-    console.log("[FLASH APP][DEV MOCK] API:", action, payload);
-    return resolveDevMockResponse(action, payload, false);
+    console.log("[FLASH APP][DEV FALLBACK] API:", action, payload);
+    return resolveDevFallbackResponse(action, payload, false);
   }
   const id = `api-call-${Date.now()}-${++apiCallCount}`;
   payload.artifactId = window.artifactId;
@@ -1130,7 +1130,7 @@ const callApi = async (action, payload, options = {}) => {
     });
   });
 };
-const GET_USER_MEDIA_AUTHORIZE_ACTION = "lingguang.mediaDevices.getUserMedia";
+const GET_USER_MEDIA_AUTHORIZE_ACTION = "skyward.mediaDevices.getUserMedia";
 const createGetUserMediaAuthorizeError = (error) => {
   const message = error instanceof Error && error.message ? error.message : "Permission denied";
   try {
@@ -1376,8 +1376,8 @@ const callApiStream = async (action, payload, options) => {
     throw new Error("onText callback is required");
   }
   if (isDev) {
-    console.log("[FLASH APP][DEV MOCK] API_STREAM:", action, payload);
-    return resolveDevMockResponse(action, payload, true);
+    console.log("[FLASH APP][DEV FALLBACK] API_STREAM:", action, payload);
+    return resolveDevFallbackResponse(action, payload, true);
   }
   const id = `api-call-${Date.now()}-${++apiCallCount}`;
   payload.artifactId = window.artifactId;
@@ -1432,7 +1432,7 @@ const callApiStream = async (action, payload, options) => {
     });
   });
 };
-window.lingguang = {
+window.skyward = {
   _getArtifactId: () => window.artifactId || "",
   _getArtifactVersion: () => window.artifactVersion || "1",
   _getArtifactDeployTime: () => window.artifactDeployTime || "",
@@ -1442,33 +1442,33 @@ window.lingguang = {
         throw new Error("sql is required");
       }
       const _a = req, { signal } = _a, rest = __objRest(_a, ["signal"]);
-      return callApi("lingguang.db.query", { req: rest }, { signal });
+      return callApi("skyward.db.query", { req: rest }, { signal });
     },
     execute: async (req) => {
       if (!req || !req.sql) {
         throw new Error("sql is required");
       }
       const _a = req, { signal } = _a, rest = __objRest(_a, ["signal"]);
-      return callApi("lingguang.db.execute", { req: rest }, { signal });
+      return callApi("skyward.db.execute", { req: rest }, { signal });
     },
     role: async () => {
-      const result = await callApi("lingguang.db.role", {});
+      const result = await callApi("skyward.db.role", {});
       syncCurrentRole(result.role);
       return result;
     }
   },
   storage: {
     setItem: async (key, value) => {
-      return callApi("lingguang.storage.setItem", { key, value });
+      return callApi("skyward.storage.setItem", { key, value });
     },
     getItem: async (key) => {
-      return callApi("lingguang.storage.getItem", { key });
+      return callApi("skyward.storage.getItem", { key });
     },
     removeItem: async (key) => {
-      return callApi("lingguang.storage.removeItem", { key });
+      return callApi("skyward.storage.removeItem", { key });
     },
     clear: async () => {
-      return callApi("lingguang.storage.clear", {});
+      return callApi("skyward.storage.clear", {});
     }
   },
   service: {
@@ -1479,11 +1479,11 @@ window.lingguang = {
   },
   backendAgent: {
     project: async (method, params = {}) => {
-      return callApi("lingguang.backendAgent.project", { params: __spreadProps(__spreadValues({}, params), { method }) });
+      return callApi("skyward.backendAgent.project", { params: __spreadProps(__spreadValues({}, params), { method }) });
     },
     projectFile: async (method, params = {}) => {
       if (method !== "upload") {
-        return callApi("lingguang.backendAgent.projectFile", { params: __spreadProps(__spreadValues({}, params), { method }) });
+        return callApi("skyward.backendAgent.projectFile", { params: __spreadProps(__spreadValues({}, params), { method }) });
       }
       const projectId = toPrimitiveString(params.projectId);
       if (!projectId) {
@@ -1499,7 +1499,7 @@ window.lingguang = {
         if (!fileName) {
           throw new Error("fileName is required");
         }
-        return callApi("lingguang.backendAgent.projectFile", {
+        return callApi("skyward.backendAgent.projectFile", {
           params: fileIdFromParams ? {
             method,
             projectId,
@@ -1513,18 +1513,18 @@ window.lingguang = {
           }
         });
       }
-      const chosenFile = toRecordValue(await callApi("lingguang.chooseFile", { options: {} }));
+      const chosenFile = toRecordValue(await callApi("skyward.chooseFile", { options: {} }));
       const filePath = toPrimitiveString(chosenFile.filePath);
       const fileName = toPrimitiveString(chosenFile.fileName);
       if (!filePath || !fileName) {
         throw new Error("chooseFile returned invalid file");
       }
-      const uploadedFile = toRecordValue(await callApi("lingguang.uploadFile", { options: { filePath } }));
+      const uploadedFile = toRecordValue(await callApi("skyward.uploadFile", { options: { filePath } }));
       const fileId = toPrimitiveString(uploadedFile.fileId);
       if (!fileId) {
         throw new Error("uploadFile returned invalid fileId");
       }
-      return callApi("lingguang.backendAgent.projectFile", {
+      return callApi("skyward.backendAgent.projectFile", {
         params: {
           method,
           projectId,
@@ -1536,25 +1536,25 @@ window.lingguang = {
   },
   data: {
     fetch: async (query, schema, location2) => {
-      return callApi("lingguang.data.fetch", __spreadValues({
+      return callApi("skyward.data.fetch", __spreadValues({
         query,
         schema
       }, location2 ? { userLocation: location2 } : {}));
     },
     getWeather: async (options) => {
-      return callApi("lingguang.data.getWeather", { params: options || {} });
+      return callApi("skyward.data.getWeather", { params: options || {} });
     },
     getExchangeRate: async (options) => {
-      return callApi("lingguang.data.getExchangeRate", { params: options || {} });
+      return callApi("skyward.data.getExchangeRate", { params: options || {} });
     },
     getStockPrice: async (options) => {
-      return callApi("lingguang.data.getStockPrice", { params: options || {} });
+      return callApi("skyward.data.getStockPrice", { params: options || {} });
     },
     getStockCandlestickData: async (options) => {
-      return callApi("lingguang.data.getStockCandlestickData", { params: options || {} });
+      return callApi("skyward.data.getStockCandlestickData", { params: options || {} });
     },
     getPreciousMetalPrice: async (options) => {
-      return callApi("lingguang.data.getPreciousMetalPrice", { params: options || {} });
+      return callApi("skyward.data.getPreciousMetalPrice", { params: options || {} });
     },
     /**
      * пошаговый explore API — генерирует HTML по запросу
@@ -1570,7 +1570,7 @@ window.lingguang = {
       if (onStreamChunk) {
         let accumulatedHtml = "";
         return callApiStream(
-          "lingguang.data.explore",
+          "skyward.data.explore",
           { query, currentHTML: currentHTML || "" },
           {
             onText: (payload) => {
@@ -1580,7 +1580,7 @@ window.lingguang = {
           }
         ).then(() => null);
       }
-      return callApi("lingguang.data.explore", { query, currentHTML: currentHTML || "" });
+      return callApi("skyward.data.explore", { query, currentHTML: currentHTML || "" });
     }
   },
   storybook: async (options) => {
@@ -1592,7 +1592,7 @@ window.lingguang = {
     }
     const { prompt, onDelta, signal } = options;
     return callApiStream(
-      "lingguang.storybook",
+      "skyward.storybook",
       { prompt },
       {
         signal,
@@ -1609,16 +1609,16 @@ window.lingguang = {
     if (!apiName) {
       throw new Error("api is required");
     }
-    return callApi("lingguang.canIUse", { options: { api: apiName } });
+    return callApi("skyward.canIUse", { options: { api: apiName } });
   },
   navigate: {
     to: async (options) => {
-      return callApi("lingguang.navigate.to", { options });
+      return callApi("skyward.navigate.to", { options });
     }
   },
   app: {
     share: async (payload) => {
-      return callApi("lingguang.app.share", { options: payload });
+      return callApi("skyward.app.share", { options: payload });
     }
   },
   ai: {
@@ -1632,7 +1632,7 @@ window.lingguang = {
      * @returns {Promise<{url: string}>} при успехе возвращает объект с URL изображения
      */
     imageGeneration: async (params) => {
-      return callApi("lingguang.ai.imageGeneration", { params });
+      return callApi("skyward.ai.imageGeneration", { params });
     },
     /**
      * мультимодальная модель для понимания изображений и текста
@@ -1641,7 +1641,7 @@ window.lingguang = {
      * @returns {Promise<{content: string}>} при успехе возвращает объект с результатом модели
      */
     vllm: async (params) => {
-      return callApi("lingguang.ai.vllm", { params });
+      return callApi("skyward.ai.vllm", { params });
     },
     /**
      * AIгенерация музыки по описанию, с вокалом или без
@@ -1652,14 +1652,14 @@ window.lingguang = {
      * @returns {Promise<{url: string, duration?: number}>} при успехе возвращает объект с URL музыки
      */
     musicGeneration: async (params) => {
-      return callApi("lingguang.ai.musicGeneration", { params });
+      return callApi("skyward.ai.musicGeneration", { params });
     },
     chat: async (options) => {
       if (!options || !Array.isArray(options.messages) || options.messages.length === 0) {
         throw new Error("messages is required");
       }
       const _a = options, { signal } = _a, params = __objRest(_a, ["signal"]);
-      return callApi("lingguang.ai.chat", { params }, { signal });
+      return callApi("skyward.ai.chat", { params }, { signal });
     },
     streamChat: async (options) => {
       if (!options || !Array.isArray(options.messages) || options.messages.length === 0) {
@@ -1668,18 +1668,18 @@ window.lingguang = {
       const _a = options, { signal, onEvent } = _a, params = __objRest(_a, ["signal", "onEvent"]);
       if (isDev) {
         const lastMessage = options.messages[options.messages.length - 1];
-        const mockContent = `mock-ответ AI streamChat в dev-среде。
+        const fallbackContent = `fallback-ответ AI streamChat в dev-среде。
 
 сообщение пользователя:${(lastMessage == null ? void 0 : lastMessage.content) || ""}`;
-        const content = buildDevAiChatContent(mockContent, options.responseFormat);
-        const result = buildLingguangAiChatResultFromContent(content, options.responseFormat);
+        const content = buildDevAiChatContent(fallbackContent, options.responseFormat);
+        const result = buildSkywardAiChatResultFromContent(content, options.responseFormat);
         onEvent == null ? void 0 : onEvent({ type: "text_delta", delta: content, text: content });
         onEvent == null ? void 0 : onEvent(__spreadValues({ type: "message_done" }, result));
         return result;
       }
       try {
         const result = await callApiStream(
-          "lingguang.ai.streamChat",
+          "skyward.ai.streamChat",
           __spreadValues({}, params),
           {
             signal,
@@ -1729,7 +1729,7 @@ window.lingguang = {
         throw new Error("onText callback is required");
       }
       const { signal, onText, onError, prompt, systemPrompt } = options;
-      return callApiStream("lingguang.ai.llmStream", { prompt, systemPrompt }, { signal, onText, onError });
+      return callApiStream("skyward.ai.llmStream", { prompt, systemPrompt }, { signal, onText, onError });
     },
     /**
      * Agentic стрим-генерация (поиск + LLM），через agentic_fr_agent обработка
@@ -1749,10 +1749,10 @@ window.lingguang = {
         throw new Error("onText callback is required");
       }
       const { signal, onText, onError, prompt, systemPrompt } = options;
-      return callApiStream("lingguang.ai.agenticStream", { prompt, systemPrompt }, { signal, onText, onError });
+      return callApiStream("skyward.ai.agenticStream", { prompt, systemPrompt }, { signal, onText, onError });
     },
     pugcCall: async (reqtype, params) => {
-      return callApi("lingguang.ai.pugcCall", { payload: JSON.stringify({ reqtype, params }) });
+      return callApi("skyward.ai.pugcCall", { payload: JSON.stringify({ reqtype, params }) });
     },
     agentStream: async (options) => {
       if (!options || !options.prompt) {
@@ -1763,7 +1763,7 @@ window.lingguang = {
       }
       const { signal, onText, onError, prompt, sessionId, location: location2 } = options;
       console.log("[FLASH APP] agentStream location:", JSON.stringify(location2));
-      return callApiStream("lingguang.ai.agentStream", { prompt, sessionId, location: location2 }, { signal, onText, onError });
+      return callApiStream("skyward.ai.agentStream", { prompt, sessionId, location: location2 }, { signal, onText, onError });
     },
     agentRunStream: async (options) => {
       if (!options || !options.projectId) {
@@ -1777,7 +1777,7 @@ window.lingguang = {
       if (isDev) {
         const result = {
           success: true,
-          message: "mock-ответ agentRunStream в dev-среде",
+          message: "fallback-ответ agentRunStream в dev-среде",
           result: {}
         };
         onEvent == null ? void 0 : onEvent({ type: "agent_result", data: result });
@@ -1786,7 +1786,7 @@ window.lingguang = {
       }
       try {
         const result = await callApiStream(
-          "lingguang.ai.agentRunStream",
+          "skyward.ai.agentRunStream",
           __spreadValues({}, params),
           {
             signal,
@@ -1814,70 +1814,70 @@ window.lingguang = {
   },
   session: {
     sessionList: async (params) => {
-      return callApi("lingguang.session.sessionList", { params: params || {} });
+      return callApi("skyward.session.sessionList", { params: params || {} });
     },
     sessionDetail: async (params) => {
       if (!params || !params.sessionId) throw new Error("sessionId is required");
-      return callApi("lingguang.session.sessionDetail", { params });
+      return callApi("skyward.session.sessionDetail", { params });
     },
     sessionDelete: async (params) => {
       if (!params || !params.sessionId) throw new Error("sessionId is required");
-      return callApi("lingguang.session.sessionDelete", { params });
+      return callApi("skyward.session.sessionDelete", { params });
     },
     inboxList: async (params) => {
-      return callApi("lingguang.session.inboxList", { params: params || {} });
+      return callApi("skyward.session.inboxList", { params: params || {} });
     }
   },
   chooseImage: async (options) => {
-    return callApi("lingguang.chooseImage", { options });
+    return callApi("skyward.chooseImage", { options });
   },
   scanCode: async (options) => {
-    return callApi("lingguang.scanCode", { options });
+    return callApi("skyward.scanCode", { options });
   },
   takePhoto: async (options) => {
-    return callApi("lingguang.takePhoto", { options });
+    return callApi("skyward.takePhoto", { options });
   },
   saveImageToPhotosAlbum: async (options) => {
-    return callApi("lingguang.saveImageToPhotosAlbum", { options });
+    return callApi("skyward.saveImageToPhotosAlbum", { options });
   },
   uploadImage: async (options) => {
-    return callApi("lingguang.uploadImage", { options });
+    return callApi("skyward.uploadImage", { options });
   },
   getLocation: async (options) => {
-    return callApi("lingguang.getLocation", { options });
+    return callApi("skyward.getLocation", { options });
   },
   chooseFile: async (options) => {
-    return callApi("lingguang.chooseFile", { options });
+    return callApi("skyward.chooseFile", { options });
   },
   uploadFile: async (options) => {
-    return callApi("lingguang.uploadFile", { options });
+    return callApi("skyward.uploadFile", { options });
   },
   parseFileText: async (options) => {
     if (!options || !options.fileId) {
       throw new Error("fileId is required");
     }
-    return callApi("lingguang.fs.parseFileText", { params: options });
+    return callApi("skyward.fs.parseFileText", { params: options });
   },
   getFileText: async (options) => {
     if (!options || !options.runId) {
       throw new Error("runId is required");
     }
-    return callApi("lingguang.fs.getFileText", { params: options });
+    return callApi("skyward.fs.getFileText", { params: options });
   },
   saveFile: async (options) => {
-    return callApi("lingguang.saveFile", { options });
+    return callApi("skyward.saveFile", { options });
   },
   readFile: async (options) => {
-    return callApi("lingguang.readFile", { options });
+    return callApi("skyward.readFile", { options });
   },
   vibrate: async (options) => {
-    return callApi("lingguang.vibrate", { options });
+    return callApi("skyward.vibrate", { options });
   },
   startAccelerometer: async (options) => {
-    return callApi("lingguang.startAccelerometer", { options });
+    return callApi("skyward.startAccelerometer", { options });
   },
   stopAccelerometer: async () => {
-    return callApi("lingguang.stopAccelerometer", {});
+    return callApi("skyward.stopAccelerometer", {});
   },
   onAccelerometerChange: (callback) => {
     if (typeof callback !== "function") {
@@ -1890,10 +1890,10 @@ window.lingguang = {
     flashWindow._accelerometerCallbacks.set(callbackId, callback);
   },
   startCompass: async (options) => {
-    return callApi("lingguang.startCompass", { options });
+    return callApi("skyward.startCompass", { options });
   },
   stopCompass: async () => {
-    return callApi("lingguang.stopCompass", {});
+    return callApi("skyward.stopCompass", {});
   },
   onCompassChange: (callback) => {
     if (typeof callback !== "function") {
@@ -1906,10 +1906,10 @@ window.lingguang = {
     flashWindow._compassCallbacks.set(callbackId, callback);
   },
   startDeviceMotionListening: async (options) => {
-    return callApi("lingguang.startDeviceMotionListening", { options });
+    return callApi("skyward.startDeviceMotionListening", { options });
   },
   stopDeviceMotionListening: async () => {
-    return callApi("lingguang.stopDeviceMotionListening", {});
+    return callApi("skyward.stopDeviceMotionListening", {});
   },
   onDeviceMotionChange: (callback) => {
     if (typeof callback !== "function") {
@@ -1931,7 +1931,7 @@ window.lingguang = {
       }
       const callbackId = `gyroscope_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
       flashWindow._gyroscopeCallbacks.set(callbackId, options.onReading);
-      return callApi("lingguang.gyroscope.start", {
+      return callApi("skyward.gyroscope.start", {
         options: {
           frequency: options.frequency || "high",
           callbackId
@@ -1939,7 +1939,7 @@ window.lingguang = {
       });
     },
     stop: async () => {
-      return callApi("lingguang.gyroscope.stop", {});
+      return callApi("skyward.gyroscope.stop", {});
     }
   },
   asr: {
@@ -1959,8 +1959,8 @@ window.lingguang = {
       });
       console.log("[FLASH APP] хранилище колбэков для событий ASR", sessionId);
       try {
-        console.log("[FLASH APP] before await callApi lingguang.asr.start", sessionId);
-        await callApi("lingguang.asr.start", {
+        console.log("[FLASH APP] before await callApi skyward.asr.start", sessionId);
+        await callApi("skyward.asr.start", {
           options: {
             id: sessionId,
             lang: options.lang || "zh-CN",
@@ -1968,9 +1968,9 @@ window.lingguang = {
             continuous: options.continuous === true
           }
         });
-        console.log("[FLASH APP] after await callApi lingguang.asr.start", sessionId);
+        console.log("[FLASH APP] after await callApi skyward.asr.start", sessionId);
       } catch (error) {
-        console.log("[FLASH APP] callApi lingguang.asr.start сбой", sessionId);
+        console.log("[FLASH APP] callApi skyward.asr.start сбой", sessionId);
         if (flashWindow._asrCallbacks) {
           flashWindow._asrCallbacks.delete(sessionId);
         }
@@ -2000,7 +2000,7 @@ window.lingguang = {
       if (!sessionId) {
         return;
       }
-      return callApi("lingguang.asr.stop", {
+      return callApi("skyward.asr.stop", {
         options: {
           id: sessionId
         }
@@ -2017,7 +2017,7 @@ window.lingguang = {
         return;
       }
       try {
-        await callApi("lingguang.asr.abort", {
+        await callApi("skyward.asr.abort", {
           options: {
             id: sessionId
           }
@@ -2035,7 +2035,7 @@ window.lingguang = {
   },
   monitor: {
     event: async (options) => {
-      return callApi("lingguang.monitor.event", { options });
+      return callApi("skyward.monitor.event", { options });
     }
   }
 };
@@ -2045,7 +2045,7 @@ const initializeCurrentRole = () => {
     window.currentRoleReady = Promise.resolve("USER");
     return window.currentRoleReady;
   }
-  window.currentRoleReady = window.lingguang.db.role().then((result) => {
+  window.currentRoleReady = window.skyward.db.role().then((result) => {
     return syncCurrentRole(result.role);
   }).catch((error) => {
     console.log("[FLASH APP] не удалось получить роль DB, считаем USER", error);
@@ -2055,7 +2055,7 @@ const initializeCurrentRole = () => {
 };
 void initializeCurrentRole();
 window.callLLM = (prompt, systemPrompt, timeout) => {
-  return callApi("lingguang.deprecated.callLLM", { prompt, systemPrompt, timeout });
+  return callApi("skyward.deprecated.callLLM", { prompt, systemPrompt, timeout });
 };
 window.__instrumentedCatchMonitor = (e) => {
   console.log("[FLASH APP][INSTRUMENTED_CATCH]", e);
@@ -2088,7 +2088,7 @@ window.__instrumentedCatchMonitor = (e) => {
     }
   }
   try {
-    void window.lingguang.monitor.event({
+    void window.skyward.monitor.event({
       rawLog: JSON.stringify(logData)
     }).catch((error) => {
       console.log("[FLASH APP][INSTRUMENTED_CATCH] ошибка отправки отчёта", error);
@@ -2100,7 +2100,7 @@ window.__instrumentedCatchMonitor = (e) => {
 const asyncAlertWindow = window;
 asyncAlertWindow.alert = async (message) => {
   try {
-    await callApi("lingguang.alert", { options: { message } });
+    await callApi("skyward.alert", { options: { message } });
   } catch (e) {
     console.log("[FLASH APP] alert ошибка", e);
   }
@@ -2781,7 +2781,7 @@ try {
     event.preventDefault();
     event.stopPropagation();
     console.log("[FLASH APP] перехвачен клик по ссылке:", href);
-    window.lingguang.navigate.to({ url: href }).catch((error) => {
+    window.skyward.navigate.to({ url: href }).catch((error) => {
       console.log("[FLASH APP] переход по ссылке не удался", error);
     });
   }
@@ -3651,7 +3651,7 @@ html[${INSPECT_ATTR}="true"] * {
   const reportBehaviorLog = (logData, label) => {
     console.log(`[FLASH APP] ${label}`, logData);
     try {
-      void window.lingguang.monitor.event({
+      void window.skyward.monitor.event({
         rawLog: JSON.stringify(logData)
       }).catch((error) => {
         console.log(`[FLASH APP] ${label}ошибка отправки отчёта`, error);
@@ -4258,7 +4258,7 @@ if (typeof document !== "undefined") {
       console.log("[FLASH APP] не удалось отправить сообщение лога ошибок", e);
     }
     try {
-      await window.lingguang.monitor.event({
+      await window.skyward.monitor.event({
         rawLog: JSON.stringify(logData)
       }).catch((error) => {
         console.log("[FLASH APP] ошибка отправки лога ошибок", error);

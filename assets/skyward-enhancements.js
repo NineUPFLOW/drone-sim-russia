@@ -1,12 +1,11 @@
 /* SKYWARD live HUD layer.
- * Adds a camera switch, real POI navigation readouts, signal quality and a
- * pause-menu sound control. Every control calls the running flight session;
- * this file never draws a button without a game action behind it. */
+ * A compact, live city radar replaces the old quest list. Every control calls
+ * the running flight session; no decorative button is created without an action. */
 (() => {
   "use strict";
-  const VERSION = "sw2";
-  const state = { camera: "chase", sound: true, nearest: null, signal: 100 };
-  let hud = null, pauseButton = null, observer = null, frame = 0, last = 0, scanTimer = 0;
+  const VERSION = "sw3";
+  const state = { camera: "chase", sound: true, signal: 100, mode: "free" };
+  let hud = null, pauseButton = null, soundButton = null, observer = null, frame = 0, last = 0, scanTimer = 0;
 
   const session = () => {
     const s = window.__skywardSession;
@@ -43,19 +42,41 @@
       refresh();
     });
     const signal = make("span", "skyward-signal", "Связь 100%");
-    top.append(camera, signal);
+    const sound = make("button", "skyward-sound", "Звук");
+    sound.type = "button";
+    sound.dataset.testid = "sky-sound";
+    sound.setAttribute("aria-label", "Включить или выключить звук");
+    sound.addEventListener("click", toggleSound);
+    soundButton = sound;
+    top.append(camera, signal, sound);
 
-    const panel = make("div", "skyward-poi-panel");
-    const title = make("strong", "", "ТОЧКИ В ЗОНЕ");
-    const list = make("div", "skyward-poi-list");
-    const meta = make("div", "skyward-poi-meta");
-    panel.append(title, list, meta);
+    const panel = make("div", "skyward-map-panel");
+    const title = make("strong", "", "КАРТА РАЙОНА");
+    const map = make("canvas", "skyward-minimap");
+    map.setAttribute("aria-label", "Живая карта города: дом, дрон, дороги и водоёмы");
+    map.setAttribute("role", "img");
+    const legend = make("div", "skyward-map-legend", "Дом · зарядная площадка");
+    panel.append(title, map, legend);
+    const poi = make("div", "skyward-poi-panel");
+    const poiTitle = make("strong", "", "БЛИЖАЙШИЙ ОБЪЕКТ");
+    const poiMeta = make("div", "skyward-poi-meta", "Поиск объекта…");
+    poi.append(poiTitle, poiMeta);
 
     const noise = make("div", "skyward-radio-noise");
     noise.setAttribute("aria-hidden", "true");
-    node.append(top, panel, noise);
+    node.append(top, panel, poi, noise);
 
-    hud = { node, camera, signal, list, meta, noise, rows: new Map(), signature: "" };
+    hud = { node, camera, signal, sound, panel, map, legend, poi, poiMeta, noise, mode: "" };
+  }
+
+  function toggleSound() {
+    const s = session();
+    if (!s) return;
+    const muted = !s.muted;
+    s.muted = muted;
+    if (s.sound && typeof s.sound.setVolume === "function") s.sound.setVolume(muted ? 0 : Number(s.settings?.volume ?? 0.8));
+    if (!muted && typeof s.unlock === "function") s.unlock();
+    updateSound();
   }
 
   function mountPause(card) {
@@ -66,6 +87,19 @@
       row = make("div", "button-row extras");
       card.append(row);
     }
+    let repeat = row.querySelector('[data-testid="open-review"]');
+    if (!repeat) {
+      repeat = make("button", "", "Повтор");
+      repeat.type = "button";
+      repeat.dataset.testid = "pause-replay";
+      repeat.addEventListener("click", () => {
+        const s = session();
+        if (!s) return;
+        s.restart();
+        card.querySelector('[data-testid="resume"]')?.click();
+      });
+      row.append(repeat);
+    }
     let button = row.querySelector('[data-testid="pause-sound"]');
     if (!button) {
       button = make("button", "", "Звук: Вкл");
@@ -73,76 +107,149 @@
       button.dataset.testid = "pause-sound";
       row.append(button);
     }
-    button.addEventListener("click", () => {
-      const s = session();
-      if (!s) return;
-      const muted = !s.muted;
-      s.muted = muted;
-      if (s.sound && typeof s.sound.setVolume === "function") s.sound.setVolume(muted ? 0 : Number(s.settings?.volume ?? 0.8));
-      if (!muted && typeof s.unlock === "function") s.unlock();
-      updateSound();
-    });
+    button.addEventListener("click", toggleSound);
     pauseButton = button;
     updateSound();
   }
 
+  function updatePoi(st) {
+    if (!hud?.poiMeta) return;
+    const s = session(), sim = s?.sim;
+    if (!sim?.poi || !sim.body) { hud.poiMeta.textContent = "Нет данных о зоне"; return; }
+    const p = sim.body.pos, items = [];
+    const add = (kind, label, x, z, y) => items.push({ kind, label, x, z, y });
+    if (sim.poi.charge) add("charge", "Дом · зарядная площадка", sim.poi.charge.x, sim.poi.charge.z, sim.poi.charge.y);
+    if (sim.poi.cargo) add("cargo", "Зона сброса груза", sim.poi.cargo.x, sim.poi.cargo.z, sim.poi.cargo.y);
+    for (const ring of sim.poi.rings || []) add("ring", `Кольцо ${(ring.index ?? 0) + 1}`, ring.x, ring.z, ring.y);
+    if (!items.length) { hud.poiMeta.textContent = "Свободный полёт · объектов нет"; return; }
+    let nearest = items[0], best = Infinity;
+    for (const item of items) { const d = Math.hypot(item.x - p.x, item.z - p.z); if (d < best) { best = d; nearest = item; } }
+    const bearing = Math.atan2(nearest.x - p.x, nearest.z - p.z) * 180 / Math.PI;
+    const delta = ((bearing - (Number(st?.heading) || 0)) % 360 + 540) % 360 - 180;
+    const dir = Math.abs(delta) < 22 ? "↑" : Math.abs(delta) > 158 ? "↓" : delta > 0 ? "→" : "←";
+    const state = nearest.kind === "charge" ? "зарядка" : nearest.kind === "cargo" ? "сброс" : "кольцо";
+    hud.poiMeta.textContent = `${Math.round(best)} м · ${dir} ${state}` + "\n" + nearest.label;
+  }
+
   function updateSound() {
-    if (!pauseButton || !pauseButton.isConnected) { pauseButton = null; return; }
     const s = session();
     const muted = !!s?.muted;
     state.sound = !muted;
-    pauseButton.textContent = muted ? "Звук: Выкл" : "Звук: Вкл";
-    pauseButton.setAttribute("aria-pressed", String(!muted));
-    pauseButton.classList.toggle("is-muted", muted);
-  }
-
-  function rowFor(key, label) {
-    let row = hud.rows.get(key);
-    if (row && row.isConnected) return row;
-    row = make("button", "skyward-poi-row");
-    row.type = "button";
-    row.dataset.poi = key;
-    row.innerHTML = '<i class="skyward-poi-arrow" aria-hidden="true">▲</i><span class="skyward-poi-name"></span><b class="skyward-poi-dist"></b>';
-    row.addEventListener("click", () => navigate(row.dataset.poi));
-    hud.rows.set(key, row);
-    hud.list.append(row);
-    return row;
-  }
-
-  function navigate(key) {
-    const s = session();
-    if (!s || !s.sim) return;
-    const sim = s.sim, poi = sim.poi;
-    if (!poi) return;
-    let target = null, label = "";
-    if (key === "charge") { target = poi.charge; label = "Зарядная площадка"; }
-    else if (key === "cargo") { target = poi.cargo; label = "Зона сброса груза"; }
-    else if (key.startsWith("ring")) {
-      const index = Number(key.slice(4));
-      target = poi.rings[index]; label = "Кольцо " + String(index + 1);
+    if (pauseButton?.isConnected) {
+      pauseButton.textContent = muted ? "Звук: Выкл" : "Звук: Вкл";
+      pauseButton.setAttribute("aria-pressed", String(!muted));
+      pauseButton.classList.toggle("is-muted", muted);
     }
-    if (!target) return;
-    if (sim.result) return;
-    if (sim.assisted) { sim.toast("Сначала выйдите из автоматического режима", true, 2.6); return; }
-    if (sim.mission.mode !== "free") { sim.toast("Маршрут к точке доступен в свободном полёте", true, 2.8); return; }
-    sim.pinLocation(target.x, target.z, label);
-    sim.toast("Маршрут: " + label, false, 2.4);
+    if (soundButton?.isConnected) {
+      soundButton.textContent = muted ? "Звук выкл" : "Звук вкл";
+      soundButton.setAttribute("aria-pressed", String(!muted));
+      soundButton.classList.toggle("is-muted", muted);
+    }
   }
 
-  function paintRow(row, entry, statusText, tone) {
-    const name = row.querySelector(".skyward-poi-name");
-    const dist = row.querySelector(".skyward-poi-dist");
-    const arrow = row.querySelector(".skyward-poi-arrow");
-    if (name) name.textContent = entry.label;
-    if (dist) dist.textContent = fmt(entry.d) + " м";
-    if (arrow) arrow.style.transform = "rotate(" + String(((entry.rel || 0) + 360) % 360) + "deg)";
-    row.classList.toggle("is-near", entry.d <= 12);
-    row.classList.toggle("is-done", tone === "done");
-    row.classList.toggle("is-active", tone === "active");
-    row.setAttribute("aria-label", entry.label + ", " + fmt(entry.d) + " метров" + (statusText ? ", " + statusText : ""));
+  function mapPoint(ctx, x, z, pos, heading, range, size) {
+    const dx = x - pos.x, dz = z - pos.z;
+    const c = Math.cos(-heading), s = Math.sin(-heading);
+    const px = (dx * c - dz * s) / range * (size / 2);
+    const py = (dx * s + dz * c) / range * (size / 2);
+    return [size / 2 + px, size / 2 + py];
+  }
+
+  function drawMap(st) {
+    if (!hud || !hud.map) return;
+    const canvas = hud.map, rect = canvas.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const w = Math.max(1, Math.round(rect.width * dpr)), h = Math.max(1, Math.round(rect.height * dpr));
+    if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const size = Math.min(rect.width, rect.height);
+    const s = session(), sim = s?.sim, world = sim?.world;
+    const pos = sim?.body?.pos || { x: 0, z: 0 };
+    const heading = (Number(st?.heading) || 0) * Math.PI / 180;
+    const range = 560;
+    ctx.clearRect(0, 0, rect.width, rect.height);
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(rect.width / 2, rect.height / 2, size / 2 - 1, 0, Math.PI * 2);
+    ctx.clip();
+    ctx.fillStyle = "#071521";
+    ctx.fillRect(0, 0, rect.width, rect.height);
+
+    const data = world?.data;
+    const water = data?.geo?.w || [];
+    ctx.fillStyle = "rgba(26,88,116,.58)";
+    for (const poly of water) {
+      if (!poly || poly.length < 6) continue;
+      ctx.beginPath();
+      for (let i = 0; i < poly.length; i += 2) {
+        const p = mapPoint(ctx, poly[i], poly[i + 1], pos, heading, range, size);
+        if (i === 0) ctx.moveTo(p[0], p[1]); else ctx.lineTo(p[0], p[1]);
+      }
+      ctx.closePath(); ctx.fill();
+    }
+
+    const blocks = world?.blocks || [];
+    ctx.fillStyle = "rgba(113,139,154,.42)";
+    ctx.strokeStyle = "rgba(172,199,214,.28)";
+    ctx.lineWidth = .6;
+    for (const block of blocks) {
+      if (!block?.p || block.p.length < 6) continue;
+      if (Math.abs(block.x - pos.x) > range || Math.abs(block.z - pos.z) > range) continue;
+      ctx.beginPath();
+      for (let i = 0; i < block.p.length; i += 2) {
+        const p = mapPoint(ctx, block.p[i], block.p[i + 1], pos, heading, range, size);
+        if (i === 0) ctx.moveTo(p[0], p[1]); else ctx.lineTo(p[0], p[1]);
+      }
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+    }
+
+    const roads = data?.geo?.r || [];
+    ctx.strokeStyle = "rgba(208,225,232,.48)";
+    for (const road of roads) {
+      if (!road || road.length < 5) continue;
+      ctx.lineWidth = Math.max(.8, Math.min(2.4, (road[0] || 7) * .16));
+      ctx.beginPath();
+      for (let i = 1; i < road.length; i += 2) {
+        const p = mapPoint(ctx, road[i], road[i + 1], pos, heading, range, size);
+        if (i === 1) ctx.moveTo(p[0], p[1]); else ctx.lineTo(p[0], p[1]);
+      }
+      ctx.stroke();
+    }
+
+    const poi = st?.poi;
+    const marker = (point, color, radius, label) => {
+      if (!point) return;
+      const p = mapPoint(ctx, point.x, point.z, pos, heading, range, size);
+      if (p[0] < -12 || p[0] > rect.width + 12 || p[1] < -12 || p[1] > rect.height + 12) return;
+      ctx.beginPath(); ctx.arc(p[0], p[1], radius, 0, Math.PI * 2);
+      ctx.fillStyle = color; ctx.fill();
+      if (label) { ctx.fillStyle = "#071521"; ctx.font = "700 8px system-ui"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(label, p[0], p[1] + .3); }
+    };
+    marker(world?.home, "#ffd178", 5.2, "H");
+    if (poi?.charge) marker(poi.charge, "#58f4d0", 3.8, "");
+    if (poi?.cargo) marker(poi.cargo, "#ffae45", 3.8, "");
+    for (const ring of poi?.rings || []) marker(ring, ring.hit ? "#6bf2a8" : "#7adfff", 3.1, "");
+
+    ctx.beginPath();
+    ctx.moveTo(rect.width / 2, rect.height / 2 - 7);
+    ctx.lineTo(rect.width / 2 - 5, rect.height / 2 + 5);
+    ctx.lineTo(rect.width / 2 + 5, rect.height / 2 + 5);
+    ctx.closePath();
+    ctx.fillStyle = "#ffffff"; ctx.fill();
+    ctx.strokeStyle = "#071521"; ctx.lineWidth = 1; ctx.stroke();
+
+    ctx.restore();
+    ctx.beginPath();
+    ctx.arc(rect.width / 2, rect.height / 2, size / 2 - 1.5, 0, Math.PI * 2);
+    ctx.strokeStyle = "rgba(155,215,237,.42)"; ctx.lineWidth = 1; ctx.stroke();
   }
 
   function refresh() {
+    const current = readStatus();
+    if (current) updatePoi(current);
     if (!hud || !hud.node.isConnected) { hud = null; return; }
     const st = readStatus();
     if (!st) {
@@ -154,6 +261,7 @@
     hud.camera.textContent = st.fpv ? "Камера · FPV" : "Камера · 3-е лицо";
     hud.camera.setAttribute("aria-pressed", String(!!st.fpv));
     state.camera = st.fpv ? "fpv" : "chase";
+    state.mode = st.mode || session()?.sim?.mission?.mode || "free";
 
     const quality = Number.isFinite(st.signal) ? st.signal : 100;
     state.signal = quality;
@@ -162,33 +270,16 @@
     hud.signal.classList.toggle("lost", quality < 30);
     hud.noise.classList.toggle("active", quality < 42);
 
-    const poi = st.poi;
-    if (!poi) {
-      hud.list.replaceChildren();
-      hud.rows.clear();
-      hud.meta.textContent = "Корпус " + fmt(100 - (st.damage || 0)) + "%";
-      return;
+    const free = state.mode === "free";
+    hud.panel.classList.toggle("is-free", free);
+    document.body.classList.toggle("skyward-free", free);
+    if (free) {
+      hud.legend.textContent = "Дом · зарядная площадка";
+    } else {
+      const nearest = st.poi?.nearest;
+      hud.legend.textContent = nearest ? nearest.label + " · " + fmt(nearest.d) + " м" : "Дом · маршрут";
     }
-    const entries = [
-      { key: "charge", label: "Зарядная площадка", data: poi.charge, tone: poi.charge.active ? "active" : "" },
-      ...poi.rings.map((ring) => ({ key: "ring" + ring.index, label: "Кольцо " + (ring.index + 1), data: ring, tone: ring.hit ? "done" : "" })),
-      { key: "cargo", label: "Зона сброса", data: poi.cargo, tone: poi.cargo.delivered ? "done" : "" }
-    ];
-    const signature = entries.map((entry) => entry.key).join("|");
-    if (signature !== hud.signature) {
-      hud.signature = signature;
-      hud.list.replaceChildren();
-      hud.rows.clear();
-      for (const entry of entries) rowFor(entry.key, entry.label);
-    }
-    for (const entry of entries) {
-      const row = rowFor(entry.key, entry.label);
-      paintRow(row, { ...entry.data, label: entry.label }, entry.tone === "done" ? "выполнено" : entry.tone === "active" ? "активно" : "", entry.tone);
-    }
-    const nearest = poi.nearest;
-    state.nearest = nearest || null;
-    const heading = nearest ? (Math.abs(nearest.up) > 4 ? (nearest.up > 0 ? " · выше " + fmt(nearest.up) + " м" : " · ниже " + fmt(-nearest.up) + " м") : "") : "";
-    hud.meta.textContent = "Корпус " + fmt(100 - (st.damage || 0)) + "% · Кольца " + fmt(poi.ringsHit) + "/" + fmt(poi.ringTotal) + (nearest ? "\n" + nearest.label + " · " + fmt(nearest.d) + " м" + heading : "");
+    drawMap(st);
   }
 
   function tick(now) {
@@ -208,6 +299,12 @@
   }
 
   function scan() {
+    const resultTitle = document.querySelector(".overlay .inter h2");
+    if (resultTitle && /заверш/i.test(resultTitle.textContent || "") && !document.querySelector(".skyward-landing-success")) {
+      const badge = make("div", "skyward-landing-success", "✓ Посадка выполнена");
+      badge.setAttribute("role", "status");
+      resultTitle.after(badge);
+    }
     syncFlightClass();
     document.querySelectorAll(".hud").forEach(mountHud);
     document.querySelectorAll(".overlay .pause-card").forEach(mountPause);

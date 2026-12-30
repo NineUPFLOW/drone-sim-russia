@@ -1239,7 +1239,7 @@ dust.visible=gap<3&&v.body.rpm>.1&&!v.world.waterAt(z.x,z.z);if(dust.visible){du
     gl_FragColor=vec4(col,1.);
    }`});return{mesh:new et(s,i),uniforms:f,roads:r}}function Zn(t){t.dispose(),t.getContext().isContextLost()||t.forceContextLoss()}function _3(t){for(const a of Object.values(t))a==null||a.dispose()}
 function SkywardPoiLayer(sim){
- const group=new re(),home=sim?.world?.home??{x:0,y:0,z:0},data=sim?.poi||{};
+ const group=new re(),home=sim?.world?.home??{x:0,y:0,z:0},data=sim?.poi||{},free=sim?.mission?.mode==="free";
  const mat=(o)=>new Oe(o);
  const cyan=mat({color:0x58f4d0,emissive:0x0e8a6d,emissiveIntensity:2.4,metalness:.34,roughness:.32,transparent:true,opacity:.98});
  const cyanSoft=mat({color:0x58f4d0,emissive:0x0e725e,emissiveIntensity:1.5,transparent:true,opacity:.34,depthWrite:false});
@@ -1258,7 +1258,7 @@ function SkywardPoiLayer(sim){
  for(let i=0;i<12;i++){const a=i*Math.PI/6,tick=add(new ce(.055,.055,i%3===0?.92:.58,6),cyan,Math.cos(a)*3.35,0,Math.sin(a)*3.35,chargeTicks);tick.rotation.z=Math.PI/2;tick.rotation.y=-a}
  const chargeBeaconMat=mat({color:0x58f4d0,emissive:0x0e725e,emissiveIntensity:1.2,transparent:true,opacity:.12,depthWrite:false});const chargeBeacon=add(new ce(1.15,1.15,6.4,24),chargeBeaconMat,charge.x,charge.y+3.27,charge.z);
  for(const [sx,sz] of [[-1,-1],[1,-1],[1,1],[-1,1]])add(new ce(.09,.09,2.4,8),cyan,charge.x+sx*3.4,charge.y+1.22,charge.z+sz*3.4);
- const rings=(data.rings??[{x:home.x+42,y:home.y+18,z:home.z-34,radius:5.2,index:0}]).map((ring,i)=>{
+ const rings=(free?[]:(data.rings??[{x:home.x+42,y:home.y+18,z:home.z-34,radius:5.2,index:0}])).map((ring,i)=>{
   const dx=ring.x-home.x,dz=ring.z-home.z,holder=new re();holder.position.set(ring.x,ring.y,ring.z);holder.rotation.y=Math.atan2(dx,dz);group.add(holder);
   const radius=ring.radius??5.2,material=ringMats[i%3],glow=ringSoft[i%3];
   const torus=new et(new SkywardTorus(radius,.17,10,80),material);holder.add(torus);
@@ -1268,16 +1268,170 @@ function SkywardPoiLayer(sim){
   for(const [mx,my] of [[0,radius],[0,-radius],[radius,0],[-radius,0]]){const marker=new et(new ce(.11,.11,.7,6),material);marker.position.set(mx,my,0);holder.add(marker)}
   return{group:holder,mat:material,glow,inner,spokes,index:i};
  });
- add(new ce(6.35,6.35,.09,4),cargoSoft,cargo.x,cargo.y+.05,cargo.z).rotation.y=Math.PI/4;
+ let cargoBeacon=null;
+ if(!free){add(new ce(6.35,6.35,.09,4),cargoSoft,cargo.x,cargo.y+.05,cargo.z).rotation.y=Math.PI/4;
  for(const [dx,dz,rot] of [[0,4.47,0],[0,-4.47,0],[4.47,0,Math.PI/2],[-4.47,0,Math.PI/2]]){const bar=add(new ce(.085,.085,8.94,6),cargoMat,cargo.x+dx,cargo.y+.15,cargo.z+dz);bar.rotation.z=Math.PI/2;bar.rotation.y=rot}
  for(const [sx,sz] of [[-1,-1],[1,-1],[1,1],[-1,1]])add(new ce(.12,.12,3.4,8),cargoMat,cargo.x+sx*4.45,cargo.y+1.7,cargo.z+sz*4.45);
- const cargoBeaconMat=mat({color:0xffae45,emissive:0x8c3d0a,emissiveIntensity:1.3,transparent:true,opacity:.16,depthWrite:false});const cargoBeacon=add(new ce(.42,.42,1.5,12),cargoBeaconMat,cargo.x,cargo.y+.78,cargo.z);
+ const cargoBeaconMat=mat({color:0xffae45,emissive:0x8c3d0a,emissiveIntensity:1.3,transparent:true,opacity:.16,depthWrite:false});cargoBeacon=add(new ce(.42,.42,1.5,12),cargoBeaconMat,cargo.x,cargo.y+.78,cargo.z);
+ }
  return{group,update(time,current){
   const p=current?.poi??data,pulse=1+Math.sin(time*2.1)*.035;
   chargeRing.scale.setScalar(pulse);chargeInner.rotation.z=time*.52;chargeTicks.rotation.y=-time*.28;
   chargeBeacon.material.opacity=p?.charging?.34:.12;chargeBeacon.material.emissiveIntensity=p?.charging?2.6:1.2;
   for(const item of rings){const hit=!!p?.rings?.[item.index]?.hit;item.mat.color.setHex(hit?0x6bf2a8:0x7adfff);item.mat.emissive.setHex(hit?0x1f8a53:0x147a91);item.mat.emissiveIntensity=hit?1.5:2.1;item.inner.rotation.z=time*(item.index%2?-.9:.9);item.spokes.rotation.z=time*(item.index%2?.42:-.42);item.group.scale.setScalar(1+Math.sin(time*1.7+item.index*1.4)*.016)}
-  cargoBeacon.material.opacity=p?.delivery?.4:.16;cargoBeacon.material.emissiveIntensity=p?.delivery?2.6:1.3;
+  if(cargoBeacon){cargoBeacon.material.opacity=p?.delivery?.4:.16;cargoBeacon.material.emissiveIntensity=p?.delivery?2.6:1.3;}
  }};
 }
-async function J3(t,a,o,e,n,c,r){let s;try{return s=new Gs({canvas:t,antialias:!n,alpha:!1,powerPreference:"high-performance",stencil:!1}),await H3(s,a,o,e,n,c,r)}catch(f){throw typeof globalThis.__instrumentedCatchMonitor=="function"&&globalThis.__instrumentedCatchMonitor(f),_3(e),s&&Zn(s),f}}async function H3(t,a,o,e,n,c,r){t.info.autoReset=!1,t.outputColorSpace=sn,t.autoClear=!1;const s=a.world,f=new re,i=new re,h=new Q1(52,2,.38,32500),u=new Q1(52,2,.018,8),l=new Q1(52,2,.48,32500),d=new Xs(416,208,{depthBuffer:!0}),p=Zs(o,e,c,s.city.id,s.ground(0,0),!n);if(o==="dawn"){const E=Ls(s);p.uDawn.value.set(1,E.top,E.depth)}const m=Bs(p,s.city.id),g=yl(s,m,n),x=g.group,v=s.data.geo.w.reduce((E,ft)=>E+Math.abs(H1(ft)),0);l.layers.set(1);const M=Al();for(const E of x.children)E instanceof et&&E.name!=="imperial"&&M.add(E);const w=!n&&(_o(s.city.id)||s.city.id==="dunhuang")?new et(Gn(s.data.grid,s.data.relief),m):null;w&&x.add(w),await(r==null?void 0:r("Расставляем деревья и трафик"));const z=Ns(t,p,x,n);w&&x.remove(w),t.compile(x,h,f);const k=jl(e.earth),j=W3(s,k),y=Tl(s,k,p,n,j.image.data),P=_s(p),q=Cl(s,p,n);q&&f.add(q),P.layers.enable(1);const S=p3(s,p,n,k,e.leaf);await(r==null?void 0:r("Рисуем рельеф и тени"));const I=N3(s,p,n,S.trees,j,w==null?void 0:w.geometry);if(f.add(x,y,P,I.mesh),g.update(s.look.x,s.look.z,0),await(r==null?void 0:r("Считаем свет и отражения")),!n&&(g.primary||s.tall>=85||v>25e4)){t.setRenderTarget(d);try{await t.compileAsync(f,h)}finally{t.setRenderTarget(null)}}const b=n?void 0:P3(t,f,s,p,g.primary);await(r==null?void 0:r("Готовим дрон и приборы"));const W=Hs(s,p,n);W&&f.add(W.points);const D=D3(s,p,S.bays,I.roads);D&&f.add(D);const A=F3(s,p,I.roads);A&&(f.add(A),M.add(A,157));const $=C3(s,p);$&&f.add($),M.add($,178),M.add(D,180),M.add(I.mesh,355),M.add(S.plants,160,4);const X=b3(s,p,n);X&&f.add(X);const N=c==="shower"?q3(p,n):null;N&&f.add(N.drops);const R=s.lift||v>15e4?Fl(p):null,U=s.lift&&R?a2(s.lift,R):null;U&&f.add(U.mesh);const Z=v>15e4&&R?Vl(s,R,p,n):null;!Z&&!U&&(R==null||R.dispose()),Z&&f.add(Z.group);const G=m3(s,p,n);M.add(G,105,8,n?184:336),f.add(G);const V=z3(s,m,p);f.add(V.group);const B=j3(a),POI=SkywardPoiLayer(a),poiGroup=POI.group;f.add(poiGroup);const Q=a.mission.flyingCourse?k3():null;Q&&B.group.add(Q.mesh),f.add(S.plants,S.vehicles.group,S.glow,B.group);const tt=window.DroneFactory?.createDroneMesh?.(window.__skyDrone?.id||window.SELECTED_DRONE_ID||'scout')||o2(),ot=new le(o==="dawn"?16768421:o==="golden"?16764809:16774111,o==="blue"?1.7:2.35);ot.position.copy(p.uSun.value);const wt=new le(13560575,1.6);if(wt.position.set(.4,.56,1),i.add(tt.root,ot,wt,new Vs(14939391,9667448,o==="blue"?1.33:2)),await Promise.all([t.compileAsync(f,h),t.compileAsync(i,u)]),await(r==null?void 0:r("Проверяем вид с точки старта")),t.getContext().isContextLost())throw Error("Перезагрузите район");let bt=0,Ft=0,j0=0,P0=1,O1=0,dropped=null,dropOwner=null;const te=new Bi,Ln=window.matchMedia("(prefers-reduced-motion: reduce)"),k1=new gt,Y1=new gt,G0=new gt,oe=t.info.memory;function Bn(E,ft,zt){bt=Math.floor(E*zt),Ft=Math.floor(ft*zt),t.setSize(bt,Ft,!1);for(const St of[h,u,l])St.aspect=bt/Ft,St.fov=Pt(2*Math.atan(Math.tan(49*st)/St.aspect)/st,49,62),St.updateProjectionMatrix();const ct=h.zoom*Ft/(2*Math.tan(h.fov*.5*st));S.resize(ct),W==null||W.resize(ct)}function Nn(E){const ft=E.target;if(!ft)return;if(G0.set(ft.x,ft.y,ft.z).applyMatrix4(h.matrixWorldInverse),G0.z>=0){E.edge=!0,E.guideX=G0.x>=0?87.5:12.5,E.guideY=45;return}const zt=Math.tan(h.fov*.5*st)/h.zoom,ct=Math.max(.01,-G0.z),St=G0.x/(zt*ct*h.aspect),at=-G0.y/(zt*ct),ut=Math.max(1,Math.abs(St)/.75,Math.abs(at)/.55);E.guideX=(St/ut+1)*50,E.guideY=(at/ut+1)*50,E.edge=ut>1}function _n(E,ft,zt=!1,ct,St){var ae;const at=(St==null?void 0:St.time)??E.elapsed,ut=St??E.body,mt=ut.pos,J1=E.fpv||zt&&!ct;(ae=s.traffic)==null||ae.sync(at,mt);const f0=zt||ct?Number(J1):te.sample(E,J1,performance.now(),Ln.matches),s1=(1+(E.zoom-1)*f0)*(ct||zt?1:(E.ability?.zoomFactor??1)*(1-.19*(E.ability?.boost??0))),ee=J1&&ut.gimbal<-1.02&&mt.y-s.home.y<1.3&&Math.hypot(mt.x-s.home.x,mt.z-s.home.z)<2.3?.024:.38;if(h.near!==ee&&(h.near=ee,h.updateProjectionMatrix()),h.zoom!==s1){for(const ie of[h,l])ie.zoom=s1,ie.updateProjectionMatrix();const y1=s1*Ft/(2*Math.tan(h.fov*.5*st));S.resize(y1),W==null||W.resize(y1),I.uniforms.uUse.value=0}I.uniforms.uRotor.value.set(mt.x,mt.y,mt.z,ut.rpm),I.uniforms.uWind.value.set(E.body.flow.x,E.body.flow.z),p.uTime.value=at,p.uGlass.value=b&&ft>0?1:0,POI.update(at,E),Z==null||Z.update(at,mt,s1),U==null||U.update(at);const On=(1-f0)*Pt(1-(mt.y-E.world.home.y)*.47,0,1)*Pt(1-Math.hypot(mt.x-s.home.x,mt.z-s.home.z)/3,0,1);const shake=ct||zt||Ln.matches?0:(E.ability?.boost??0);h.rotation.set(Pt(ut.gimbal-.238*On+((ct==null?void 0:ct.tilt)??0)+shake*.008*Math.sin(at*37),-Math.PI*.499,ct?Math.PI*.48:35*st),-ut.heading-((ct==null?void 0:ct.yaw)??0)+shake*.005*Math.cos(at*31),shake*.006*Math.sin(at*43),"YXZ");const ne=Pt(1.26/h.aspect+.34,.91,1.32);if(f0===1?k1.set(0,0,0):k1.set(0,.167,ne).applyQuaternion(h.quaternion),f0<1){const y1=Math.max(0,Math.min(.12,at-O1));P0=Math.min(Zi(s,mt,k1),ct||at<O1?1:P0+y1*3.4)}O1=at,h.position.set(mt.x,mt.y,mt.z).addScaledVector(k1,(1-f0)*P0),h.updateMatrixWorld(),M.update(h),S.vehicles.update(h,at,ft),N==null||N.step(at,E.body.flow,ft),V.update(mt,E.body.flow),Q==null||Q.update(E,h,at,zt||!!ct),B.update(E,!!ct),B.group.visible=!zt||!!ct,g.update(mt.x,mt.z,ft,s1),D&&(D.visible=h.position.y<650);const se=!n&&ft>0&&v>25e4&&h.position.y>2&&Math.abs(ut.gimbal)<1.4;if(dropOwner!==E){if(dropped)f.remove(dropped);dropped=null;dropOwner=E}if(dropped)dropped.visible=!!E.ability?.package&&!ct&&!zt;if(E.ability?.package&&!ct&&!zt){const cargo=E.ability.package;if(!dropped){dropped=tt.createDroppedPayload?.();if(dropped)f.add(dropped)}if(dropped)dropped.position.set(cargo.x,cargo.y,cargo.z)}t.info.reset(),se&&(j0%(ft===2?3:6)===0||zt||I.uniforms.uUse.value===0)&&(l.position.copy(h.position),l.position.y*=-1,h.getWorldDirection(Y1),Y1.y*=-1,l.up.set(0,-1,0),l.lookAt(Y1.add(l.position)),l.updateMatrixWorld(),I.uniforms.uMirror.value.multiplyMatrices(l.projectionMatrix,l.matrixWorldInverse),t.setRenderTarget(d),t.clear(),t.render(f,l),t.setRenderTarget(null),I.uniforms.uReflect.value=d.texture),I.uniforms.uUse.value=se?1:0,t.clear(),t.render(f,h),f0<.8&&(u.position.set(0,.167+f0*.89,ne*(1-f0*.54)).applyQuaternion(h.quaternion),u.quaternion.copy(h.quaternion),tt.root.rotation.set(ut.pitch,-ut.heading,ut.bank,"YXZ"),tt.update(at,ut.rpm,ut.gimbal,ut.bank,ut.pitch,E.body.battery,E.body.yawRate,E.ability),t.clearDepth(),t.render(i,u)),j0++}function Hn(){var zt,ct,St;const E=new Set,ft=new Set;f.traverse(at=>{if(at instanceof et||at instanceof _1||at instanceof cn){E.add(at.geometry);const ut=at.material;if(Array.isArray(ut))for(const mt of ut)ft.add(mt);else ft.add(ut)}});for(const at of E)at.dispose();for(const at of ft)at.dispose();for(const at of[p.uAtlas.value,p.uUrban.value,p.uGrain.value,e.earth,e.sky,e.extra,j,I.roads,S.leaf,B.map,B.ao])at.dispose();(zt=e.heritage)==null||zt.dispose(),(ct=e.legacy)==null||ct.dispose(),(St=e.detail)==null||St.dispose(),z==null||z.dispose(),b==null||b.dispose(),d.dispose(),tt.dispose(),Z==null||Z.dispose(),U==null||U.mesh.dispose(),s.traffic=void 0,Zn(t)}let E1;function Vn(){var ct;!E1&&j0>=4&&(E1=bl(h,{district:x,far:y,ranges:q,surface:I.mesh,roads:D,courts:A,posts:G,gear:V.group,dome:P,cabins:U==null?void 0:U.mesh,boats:Z==null?void 0:Z.group,trees:S.plants,vehicles:S.vehicles.group,hud:B.group,drone:i}));const{calls:E,triangles:ft,points:zt}=t.info.render;return{calls:E,triangles:ft,points:zt,budget:E1,viewBlend:te.value,visibilityBytes:M.bytes(),boom:P0,trees:((ct=s.canopy)==null?void 0:ct.count)??0,rooftopUnits:s.equipment.length,parkingRows:S.bays.length,streetLamps:s.lamps.count,vehicles:S.vehicles.count,visibleCars:S.vehicles.visible(),trackBytes:S.vehicles.memory,boats:(Z==null?void 0:Z.count)??0,geometries:oe.geometries,textures:oe.textures,width:bt,height:Ft,frames:j0}}return{resize:Bn,draw:_n,project:Nn,stats:Vn,dispose:Hn,paceVisible:()=>(Q==null?void 0:Q.mesh.visible)===!0,earth:e.earth.image}}export{_3 as discard,J3 as stage,o2 as createOriginalDrone,D1 as GeometryBuilder,T as droneMaterials,_0 as rotorPositions,Ie as bladeGeometry,Ji as blurGeometry,gn as beamTransform};
+function SkywardStreetLayer(sim){
+ const world=sim?.world,data=world?.data,rows=data?.geo?.r??[];
+ if(!world||!rows.length)return{group:new re(),update(){}};
+ const group=new re(),asphalt=new D1(),build=new D1(),glow=new D1();
+ const put=(b,m,x,y,z,w,h,d,ry=0)=>b.block(m,[x*1000,y*1000,z*1000],[w*1000,h*1000,d*1000],[0,ry,0]);
+ const lit=new Oe({color:0xffd69a,emissive:0xffa63a,emissiveIntensity:2.2,roughness:.35});
+ for(const row of rows){
+  const width=Number(row[0])||12, major=width>=24;
+  for(let i=1;i+3<row.length;i+=2){
+   const x1=row[i],z1=row[i+1],x2=row[i+2],z2=row[i+3];
+   if(![x1,z1,x2,z2].every(Number.isFinite))continue;
+   const dx=x2-x1,dz=z2-z1,len=Math.hypot(dx,dz);if(len<8)continue;
+   const ang=Math.atan2(dx,dz),mx=(x1+x2)/2,mz=(z1+z2)/2,y=world.ground(mx,mz)+.055;
+   if(world.data.geo.w.some(poly=>{for(let k=0;k<poly.length;k+=2){const px=poly[k],pz=poly[k+1];if(px===undefined)continue;if(Math.abs(px-mx)<width&&Math.abs(pz-mz)<width)return true}return false}))continue;
+   // A clean asphalt carpet keeps the road readable under every weather preset.
+   put(asphalt,T.slate,mx,y+.01,mz,width-1.1,.04,len);
+   // Sidewalk strips and a warm curb line on both sides.
+   const off=width*.5+2.6, px=Math.cos(ang)*off, pz=-Math.sin(ang)*off;
+   for(const side of[-1,1]){put(build,T.ash,mx+px*side,y,mz+pz*side,4.2,.12,len);put(build,T.slate,mx+px*side*.86,y+.12,mz+pz*side*.86,.45,.18,len)}
+   // Dashed centre line, the strongest visual cue for a real street.
+   const step=major?12:18, count=Math.floor(len/step);
+   for(let k=0;k<count;k++){const t=(k+.5)/count;put(build,T.white,x1+dx*t,y+.13,z1+dz*t,major?.22:.16,.035,major?5.6:3.6,ang)}
+   // Street lamps every ~72 m on major roads.
+   if(major)for(let k=0;k<Math.floor(len/72);k++){const t=(k+.5)/Math.max(1,Math.floor(len/72));const lx=x1+dx*t+px,pz2=z1+dz*t+pz;put(build,T.graphite,lx,y+3.5,pz2,.26,7,.26);put(glow,T.white,lx,y+7.15,pz2,1.25,.34,.55)}
+  }
+ }
+ const road=new et(asphalt.build(),new Oe({vertexColors:true,roughness:.96,metalness:.02}));group.add(road);
+ const mesh=new et(build.build(),new Oe({vertexColors:true,roughness:.92,metalness:.03}));group.add(mesh);
+ const lights=new et(glow.build(),lit);group.add(lights);
+ return{group,update(time){lit.emissiveIntensity=1.9+Math.sin(time*1.7)*.45}};
+}
+function SkywardTrafficLayer(sim){
+ const world=sim?.world,rows=world?.data?.geo?.r??[];
+ if(!world||!rows.length)return{group:new re(),update(){}};
+ const group=new re(),cars=[];
+ const bodyMats=[0xb6c2cb,0xdfe4df,0x9a4f43,0x385a72,0xc9a35c,0x3f6654].map(c=>new Oe({color:c,roughness:.45,metalness:.25}));
+ const dark=new Oe({color:0x121a20,roughness:.65}),light=new Oe({color:0xfff1c8,emissive:0xffd16a,emissiveIntensity:2.5,roughness:.3}),tail=new Oe({color:0xff5338,emissive:0x9e1e10,emissiveIntensity:1.7,roughness:.4});
+ for(let i=0;i<26;i++){
+  const row=rows[(i*7+3)%rows.length], seg=1+((i*13)%Math.max(1,Math.floor((row.length-1)/2)))*2;
+  const x1=row[seg],z1=row[seg+1],x2=row[seg+2],z2=row[seg+3];
+  if(![x1,z1,x2,z2].every(Number.isFinite)||Math.hypot(x2-x1,z2-z1)<12)continue;
+  const g=new re();
+  const b=new et(new ce(1,1,1,4),bodyMats[i%bodyMats.length]);b.scale.set(1.8,.65,3.6);b.position.y=.55;g.add(b);
+  const cab=new et(new ce(1,1,1,4),dark);cab.scale.set(1.45,.55,1.55);cab.position.set(0,1.08,-.2);g.add(cab);
+  for(const sx of[-.62,.62]){const h=new et(new ce(.16,.16,.16,6),light);h.position.set(sx,.62,-1.78);g.add(h);const t=new et(new ce(.15,.15,.12,6),tail);t.position.set(sx,.62,1.78);g.add(t)}
+  group.add(g);cars.push({g,x1,z1,x2,z2,t:(i%9)/9,speed:.11+(i%5)*.018});
+ }
+ return{group,update(time,dt){for(const c of cars){c.t=(c.t+dt*c.speed)%1;const x=c.x1+(c.x2-c.x1)*c.t,z=c.z1+(c.z2-c.z1)*c.t;c.g.position.set(x,world.ground(x,z)+.06,z);c.g.rotation.y=Math.atan2(c.x2-c.x1,c.z2-c.z1)}}};
+}
+function SkywardLandmarkLayer(sim){
+ const group=new re(),marks=sim?.world?.city?.marks??[],world=sim?.world;
+ if(!world||!marks.length)return{group,update(){}};
+ const mat=(o)=>new Oe(o);
+ const stone=mat({color:0xc9c2b4,roughness:.82,metalness:.04});
+ const stoneDark=mat({color:0x6f746f,roughness:.9,metalness:.05});
+ const glass=mat({color:0x6ea8bd,roughness:.2,metalness:.55,transparent:true,opacity:.88});
+ const metal=mat({color:0x8796a0,roughness:.42,metalness:.65});
+ const gold=mat({color:0xd6ae63,roughness:.32,metalness:.7});
+ const beaconMat=mat({color:0xffd27a,emissive:0xff9e3d,emissiveIntensity:2.4,roughness:.3});
+ const redMat=mat({color:0xff7d5e,emissive:0xc4341c,emissiveIntensity:1.7,roughness:.4});
+ const add=(geo,material,x,y,z)=>{const m=new et(geo,material);m.position.set(x,y,z);group.add(m);return m};
+ const box=(x,y,z,w,h,d,material,ry=0)=>{const m=add(new ce(1,1,1,4),material,x,y+h/2,z);m.scale.set(w,h,d);m.rotation.y=ry;return m};
+ const cyl=(x,y,z,rt,rb,h,material,seg=18)=>add(new ce(rt,rb,h,seg),material,x,y+h/2,z);
+ const cone=(x,y,z,r,h,material,seg=18)=>add(new ce(0,r,h,seg),material,x,y+h/2,z);
+ const beam=(a,b,r,material)=>{const d=new gt(b[0]-a[0],b[1]-a[1],b[2]-a[2]),len=Math.max(.01,d.length());const m=new et(new ce(r,r,len,6),material);m.position.set((a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2);m.quaternion.setFromUnitVectors(new gt(0,1,0),d.normalize());group.add(m);return m};
+ for(const mark of marks){
+  const {x,z,h=60,r=18,kind="tower"}=mark, y=world.ground(x,z);
+  if(kind==="bridge"){
+   const len=Math.max(70,r*2.1), deckY=y+9;
+   box(x,deckY,z,len,1.2,13,stoneDark);
+   for(const sx of[-1,1]){
+    const px=x+sx*len*.32;
+    box(px,deckY+13,z,5,26,6,stoneDark);
+    beam([px,deckY+26,z-6],[px,deckY+26,z+6],.35,metal);
+    for(const dz of[-5,0,5])beam([px,deckY+25,z+dz],[x,deckY+1.5,z+dz],.22,metal);
+   }
+   continue;
+  }
+  if(kind==="lighthouse"){
+   cyl(x,y,z,r*.72,r*1.05,h*.72,stone,20);
+   for(let i=0;i<3;i++)cyl(x,y+h*.72+i*3,z,r*.66,r*.66,1.6,redMat,20);
+   cyl(x,y+h*.78,z,r*.58,r*.7,h*.17,metal,16);
+   add(new ce(0,r*.75,r*.75,12),beaconMat,x,y+h*.96,z);
+   cone(x,y+h*.98,z,r*.8,r*.3,redMat,12);
+   continue;
+  }
+  if(kind==="crane"){
+   const top=y+h;
+   beam([x,y,z],[x,top,z],r*.13,metal);
+   beam([x,top,z],[x+Math.max(30,r*2),top,z],r*.09,gold);
+   beam([x,top-8,z],[x+Math.max(30,r*2),top-2,z],.18,metal);
+   beam([x,top-8,z],[x+Math.max(30,r*2),top-2,z],.18,metal);
+   box(x+Math.max(30,r*2),top-3,z,4,3,4,gold);
+   continue;
+  }
+  if(kind==="dam"){
+   const len=Math.max(110,r*2.3);
+   box(x,y+4,z,len,8,22,stoneDark);
+   for(const sx of[-1,1])box(x+sx*len*.4,y+10,z,10,18,10,stone);
+   for(let i=-2;i<=2;i++)box(x+i*len*.18,y+8,z,4,3,24,gold);
+   continue;
+  }
+  if(kind==="stadium"){
+   const ring=new et(new SkywardTorus(r*.95,2.2,8,56),metal);ring.rotation.x=Math.PI/2;ring.position.set(x,y+6,z);group.add(ring);
+   box(x,y+1,z,r*1.5,.4,r*1.1,mat({color:0x3f6d4a,roughness:.9}));
+   for(let i=0;i<12;i++){const a=i/12*Math.PI*2;box(x+Math.cos(a)*r*.9,y+2.5,z+Math.sin(a)*r*.7,3,4,3,gold)}
+   continue;
+  }
+  if(kind==="factory"){
+   box(x,y,z,r*2.1,h*.55,r*1.7,stoneDark);
+   for(let i=0;i<4;i++)cone(x-r*.65+i*r*.44,y+h*.55,z-r*.2,r*.3,h*.25,metal,4);
+   cyl(x+r*.8,y,z,r*.15,r*.15,h*1.25,metal,10);
+   continue;
+  }
+  if(kind==="cathedral"||kind==="minaret"){
+   const base=r*1.65;
+   box(x,y,z,base,h*.42,base,stone);
+   cyl(x,y+h*.42,z,r*.62,r*.7,h*.3,stone,24);
+   cone(x,y+h*.72,z,r*.82,h*.28,gold,24);
+   for(const sx of[-1,1]){
+    cyl(x+sx*base*.42,y,z,r*.24,r*.28,h*.6,stone,12);
+    cone(x+sx*base*.42,y+h*.6,z,r*.32,h*.2,gold,12);
+   }
+   cyl(x,y+h*.95,z,r*.045,r*.045,h*.35,metal,6);
+   continue;
+  }
+  if(kind==="fort"||kind==="gate"){
+   const w=Math.max(r*2.2,40);
+   box(x,y,z,w,h*.42,w*.72,stoneDark);
+   for(const sx of[-1,1])for(const sz of[-1,1])box(x+sx*w*.42,y,z+sz*w*.3,8,h*.75,8,stone);
+   box(x,y+h*.42,z,w*.55,4,w*.35,stone);
+   if(kind==="gate"){box(x,y,z,w*.5,h*.55,7,stoneDark);cone(x,y+h*.55,z,w*.3,h*.22,gold,4)}
+   continue;
+  }
+  if(kind==="hall"||kind==="station"){
+   box(x,y,z,r*2.3,h*.38,r*1.6,stone);
+   for(let i=-2;i<=2;i++)cyl(x+i*r*.36,y,z,r*.09,r*.12,h*.42,glass,8);
+   box(x,y+h*.38,z,r*2.5,1.2,r*1.8,gold);
+   continue;
+  }
+  // Towers and spires: stacked volumes with a lit crown, visible from the air.
+  cyl(x,y,z,r*.92,r*1.08,h*.42,stone,18);
+  cyl(x,y+h*.42,z,r*.72,r*.9,h*.3,glass,18);
+  cyl(x,y+h*.72,z,r*.5,r*.7,h*.2,stone,18);
+  cone(x,y+h*.92,z,r*.55,h*.16,gold,18);
+  cyl(x,y+h*1.06,z,r*.07,r*.1,h*.24,metal,8);
+  add(new ce(0,r*.15,r*.15,8),beaconMat,x,y+h*1.3,z);
+ }
+ const beacons=[];
+ group.traverse((o)=>{if(o.material===beaconMat)beacons.push(o)});
+ return{group,update(time){beaconMat.emissiveIntensity=1.7+Math.sin(time*2.3)*.9}};
+}
+async function J3(t,a,o,e,n,c,r){let s;try{return s=new Gs({canvas:t,antialias:!n,alpha:!1,powerPreference:"high-performance",stencil:!1}),await H3(s,a,o,e,n,c,r)}catch(f){throw typeof globalThis.__instrumentedCatchMonitor=="function"&&globalThis.__instrumentedCatchMonitor(f),_3(e),s&&Zn(s),f}}async function H3(t,a,o,e,n,c,r){t.info.autoReset=!1,t.outputColorSpace=sn,t.autoClear=!1;const s=a.world,f=new re,i=new re,h=new Q1(52,2,.38,32500),u=new Q1(52,2,.018,8),l=new Q1(52,2,.48,32500),d=new Xs(416,208,{depthBuffer:!0}),p=Zs(o,e,c,s.city.id,s.ground(0,0),!n);if(o==="dawn"){const E=Ls(s);p.uDawn.value.set(1,E.top,E.depth)}const m=Bs(p,s.city.id),g=yl(s,m,n),x=g.group,v=s.data.geo.w.reduce((E,ft)=>E+Math.abs(H1(ft)),0);l.layers.set(1);const M=Al();for(const E of x.children)E instanceof et&&E.name!=="imperial"&&M.add(E);const w=!n&&(_o(s.city.id)||s.city.id==="dunhuang")?new et(Gn(s.data.grid,s.data.relief),m):null;w&&x.add(w),await(r==null?void 0:r("Расставляем деревья и трафик"));const z=Ns(t,p,x,n);w&&x.remove(w),t.compile(x,h,f);const k=jl(e.earth),j=W3(s,k),y=Tl(s,k,p,n,j.image.data),P=_s(p),q=Cl(s,p,n);q&&f.add(q),P.layers.enable(1);const S=p3(s,p,n,k,e.leaf);await(r==null?void 0:r("Рисуем рельеф и тени"));const I=N3(s,p,n,S.trees,j,w==null?void 0:w.geometry);if(f.add(x,y,P,I.mesh),g.update(s.look.x,s.look.z,0),await(r==null?void 0:r("Считаем свет и отражения")),!n&&(g.primary||s.tall>=85||v>25e4)){t.setRenderTarget(d);try{await t.compileAsync(f,h)}finally{t.setRenderTarget(null)}}const b=n?void 0:P3(t,f,s,p,g.primary);await(r==null?void 0:r("Готовим дрон и приборы"));const W=Hs(s,p,n);W&&f.add(W.points);const D=D3(s,p,S.bays,I.roads);D&&f.add(D);const A=F3(s,p,I.roads);A&&(f.add(A),M.add(A,157));const $=C3(s,p);$&&f.add($),M.add($,178),M.add(D,180),M.add(I.mesh,355),M.add(S.plants,160,4);const X=b3(s,p,n);X&&f.add(X);const N=c==="shower"?q3(p,n):null;N&&f.add(N.drops);const R=s.lift||v>15e4?Fl(p):null,U=s.lift&&R?a2(s.lift,R):null;U&&f.add(U.mesh);const Z=v>15e4&&R?Vl(s,R,p,n):null;!Z&&!U&&(R==null||R.dispose()),Z&&f.add(Z.group);const G=m3(s,p,n);M.add(G,105,8,n?184:336),f.add(G);const V=z3(s,m,p);f.add(V.group);const B=j3(a),POI=SkywardPoiLayer(a),poiGroup=POI.group;f.add(poiGroup);const LAND=SkywardLandmarkLayer(a);f.add(LAND.group);const ST=SkywardStreetLayer(a);f.add(ST.group);const TR=SkywardTrafficLayer(a);f.add(TR.group);const Q=a.mission.flyingCourse?k3():null;Q&&B.group.add(Q.mesh),f.add(S.plants,S.vehicles.group,S.glow,B.group);const tt=window.DroneFactory?.createDroneMesh?.(window.__skyDrone?.id||window.SELECTED_DRONE_ID||'scout')||o2(),ot=new le(o==="dawn"?16768421:o==="golden"?16764809:16774111,o==="blue"?1.7:2.35);ot.position.copy(p.uSun.value);const wt=new le(13560575,1.6);if(wt.position.set(.4,.56,1),i.add(tt.root,ot,wt,new Vs(14939391,9667448,o==="blue"?1.33:2)),await Promise.all([t.compileAsync(f,h),t.compileAsync(i,u)]),await(r==null?void 0:r("Проверяем вид с точки старта")),t.getContext().isContextLost())throw Error("Перезагрузите район");let bt=0,Ft=0,j0=0,P0=1,O1=0,dropped=null,dropOwner=null;const te=new Bi,Ln=window.matchMedia("(prefers-reduced-motion: reduce)"),k1=new gt,Y1=new gt,G0=new gt,oe=t.info.memory;function Bn(E,ft,zt){bt=Math.floor(E*zt),Ft=Math.floor(ft*zt),t.setSize(bt,Ft,!1);for(const St of[h,u,l])St.aspect=bt/Ft,St.fov=Pt(2*Math.atan(Math.tan(49*st)/St.aspect)/st,49,62),St.updateProjectionMatrix();const ct=h.zoom*Ft/(2*Math.tan(h.fov*.5*st));S.resize(ct),W==null||W.resize(ct)}function Nn(E){const ft=E.target;if(!ft)return;if(G0.set(ft.x,ft.y,ft.z).applyMatrix4(h.matrixWorldInverse),G0.z>=0){E.edge=!0,E.guideX=G0.x>=0?87.5:12.5,E.guideY=45;return}const zt=Math.tan(h.fov*.5*st)/h.zoom,ct=Math.max(.01,-G0.z),St=G0.x/(zt*ct*h.aspect),at=-G0.y/(zt*ct),ut=Math.max(1,Math.abs(St)/.75,Math.abs(at)/.55);E.guideX=(St/ut+1)*50,E.guideY=(at/ut+1)*50,E.edge=ut>1}function _n(E,ft,zt=!1,ct,St){var ae;const at=(St==null?void 0:St.time)??E.elapsed,ut=St??E.body,mt=ut.pos,J1=E.fpv||zt&&!ct;(ae=s.traffic)==null||ae.sync(at,mt);const f0=zt||ct?Number(J1):te.sample(E,J1,performance.now(),Ln.matches),s1=(1+(E.zoom-1)*f0)*(ct||zt?1:(E.ability?.zoomFactor??1)*(1-.19*(E.ability?.boost??0))),ee=J1&&ut.gimbal<-1.02&&mt.y-s.home.y<1.3&&Math.hypot(mt.x-s.home.x,mt.z-s.home.z)<2.3?.024:.38;if(h.near!==ee&&(h.near=ee,h.updateProjectionMatrix()),h.zoom!==s1){for(const ie of[h,l])ie.zoom=s1,ie.updateProjectionMatrix();const y1=s1*Ft/(2*Math.tan(h.fov*.5*st));S.resize(y1),W==null||W.resize(y1),I.uniforms.uUse.value=0}I.uniforms.uRotor.value.set(mt.x,mt.y,mt.z,ut.rpm),I.uniforms.uWind.value.set(E.body.flow.x,E.body.flow.z),p.uTime.value=at,p.uGlass.value=b&&ft>0?1:0,POI.update(at,E),LAND.update(at),ST.update(at),TR.update(at,ft),Z==null||Z.update(at,mt,s1),U==null||U.update(at);const On=(1-f0)*Pt(1-(mt.y-E.world.home.y)*.47,0,1)*Pt(1-Math.hypot(mt.x-s.home.x,mt.z-s.home.z)/3,0,1);const shake=ct||zt||Ln.matches?0:(E.ability?.boost??0);h.rotation.set(Pt(ut.gimbal-.238*On+((ct==null?void 0:ct.tilt)??0)+shake*.008*Math.sin(at*37),-Math.PI*.499,ct?Math.PI*.48:35*st),-ut.heading-((ct==null?void 0:ct.yaw)??0)+shake*.005*Math.cos(at*31),shake*.006*Math.sin(at*43),"YXZ");const ne=Pt(1.26/h.aspect+.34,.91,1.32);if(f0===1?k1.set(0,0,0):k1.set(0,.167,ne).applyQuaternion(h.quaternion),f0<1){const y1=Math.max(0,Math.min(.12,at-O1));P0=Math.min(Zi(s,mt,k1),ct||at<O1?1:P0+y1*3.4)}O1=at,h.position.set(mt.x,mt.y,mt.z).addScaledVector(k1,(1-f0)*P0),h.updateMatrixWorld(),M.update(h),S.vehicles.update(h,at,ft),N==null||N.step(at,E.body.flow,ft),V.update(mt,E.body.flow),Q==null||Q.update(E,h,at,zt||!!ct),B.update(E,!!ct),B.group.visible=!zt||!!ct,g.update(mt.x,mt.z,ft,s1),D&&(D.visible=h.position.y<650);const se=!n&&ft>0&&v>25e4&&h.position.y>2&&Math.abs(ut.gimbal)<1.4;if(dropOwner!==E){if(dropped)f.remove(dropped);dropped=null;dropOwner=E}if(dropped)dropped.visible=!!E.ability?.package&&!ct&&!zt;if(E.ability?.package&&!ct&&!zt){const cargo=E.ability.package;if(!dropped){dropped=tt.createDroppedPayload?.();if(dropped)f.add(dropped)}if(dropped)dropped.position.set(cargo.x,cargo.y,cargo.z)}t.info.reset(),se&&(j0%(ft===2?3:6)===0||zt||I.uniforms.uUse.value===0)&&(l.position.copy(h.position),l.position.y*=-1,h.getWorldDirection(Y1),Y1.y*=-1,l.up.set(0,-1,0),l.lookAt(Y1.add(l.position)),l.updateMatrixWorld(),I.uniforms.uMirror.value.multiplyMatrices(l.projectionMatrix,l.matrixWorldInverse),t.setRenderTarget(d),t.clear(),t.render(f,l),t.setRenderTarget(null),I.uniforms.uReflect.value=d.texture),I.uniforms.uUse.value=se?1:0,t.clear(),t.render(f,h),f0<.8&&(u.position.set(0,.167+f0*.89,ne*(1-f0*.54)).applyQuaternion(h.quaternion),u.quaternion.copy(h.quaternion),tt.root.rotation.set(ut.pitch,-ut.heading,ut.bank,"YXZ"),tt.update(at,ut.rpm,ut.gimbal,ut.bank,ut.pitch,E.body.battery,E.body.yawRate,E.ability),t.clearDepth(),t.render(i,u)),j0++}function Hn(){var zt,ct,St;const E=new Set,ft=new Set;f.traverse(at=>{if(at instanceof et||at instanceof _1||at instanceof cn){E.add(at.geometry);const ut=at.material;if(Array.isArray(ut))for(const mt of ut)ft.add(mt);else ft.add(ut)}});for(const at of E)at.dispose();for(const at of ft)at.dispose();for(const at of[p.uAtlas.value,p.uUrban.value,p.uGrain.value,e.earth,e.sky,e.extra,j,I.roads,S.leaf,B.map,B.ao])at.dispose();(zt=e.heritage)==null||zt.dispose(),(ct=e.legacy)==null||ct.dispose(),(St=e.detail)==null||St.dispose(),z==null||z.dispose(),b==null||b.dispose(),d.dispose(),tt.dispose(),Z==null||Z.dispose(),U==null||U.mesh.dispose(),s.traffic=void 0,Zn(t)}let E1;function Vn(){var ct;!E1&&j0>=4&&(E1=bl(h,{district:x,far:y,ranges:q,surface:I.mesh,roads:D,courts:A,posts:G,gear:V.group,dome:P,cabins:U==null?void 0:U.mesh,boats:Z==null?void 0:Z.group,trees:S.plants,vehicles:S.vehicles.group,hud:B.group,drone:i}));const{calls:E,triangles:ft,points:zt}=t.info.render;return{calls:E,triangles:ft,points:zt,budget:E1,viewBlend:te.value,visibilityBytes:M.bytes(),boom:P0,trees:((ct=s.canopy)==null?void 0:ct.count)??0,rooftopUnits:s.equipment.length,parkingRows:S.bays.length,streetLamps:s.lamps.count,vehicles:S.vehicles.count,visibleCars:S.vehicles.visible(),trackBytes:S.vehicles.memory,boats:(Z==null?void 0:Z.count)??0,geometries:oe.geometries,textures:oe.textures,width:bt,height:Ft,frames:j0}}return{resize:Bn,draw:_n,project:Nn,stats:Vn,dispose:Hn,paceVisible:()=>(Q==null?void 0:Q.mesh.visible)===!0,earth:e.earth.image}}export{_3 as discard,J3 as stage,o2 as createOriginalDrone,D1 as GeometryBuilder,T as droneMaterials,_0 as rotorPositions,Ie as bladeGeometry,Ji as blurGeometry,gn as beamTransform};
