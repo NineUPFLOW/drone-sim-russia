@@ -21,14 +21,18 @@
 }
 
 /* Impact feedback: flash, shake and sparks instead of an instant end. */
+.stage{position:relative}
 .stage.hit{animation:hit-shake .3s ease-out}
-.stage.hit::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:41;
+.stage.hit::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:899;
   background:radial-gradient(circle at 50% 56%,rgba(255,214,140,.55),rgba(255,130,40,.2) 34%,transparent 60%);
   animation:hit-flash .36s ease-out}
 @keyframes hit-flash{0%{opacity:.95}100%{opacity:0}}
 @keyframes hit-shake{0%,100%{transform:translate(0,0)}20%{transform:translate(-7px,4px)}40%{transform:translate(6px,-5px)}60%{transform:translate(-4px,-3px)}80%{transform:translate(3px,3px)}}
-.spark-burst{position:absolute;left:50%;top:56%;width:0;height:0;pointer-events:none;z-index:42}
-.spark-burst i{position:absolute;width:3px;height:3px;border-radius:50%;background:#ffd27a;
-  box-shadow:0 0 8px 2px rgba(255,180,60,.85);animation:spark .6s ease-out forwards}
-@keyframes spark{0%{opacity:1;transform:rotate(var(--a)) translateX(5px) scale(1.25)}100%{opacity:0;transform:rotate(var(--a)) translateX(var(--d)) scale(.35)}}
+.spark-burst{position:absolute;left:50%;top:56%;width:0;height:0;pointer-events:none;z-index:901}
+.spark-burst i{position:absolute;width:6px;height:6px;border-radius:50%;background:#ffe9b0;
+  box-shadow:0 0 10px 3px rgba(255,170,50,.95),0 0 22px 6px rgba(255,120,20,.45);animation:spark .6s ease-out forwards}
+.spark-burst::before{content:"";position:absolute;left:-16px;top:-16px;width:32px;height:32px;border-radius:50%;
+  border:2px solid rgba(255,214,150,.9);animation:spark-ring .45s ease-out forwards}
+@keyframes spark-ring{0%{transform:scale(.25);opacity:.95}100%{transform:scale(2.8);opacity:0}}
+@keyframes spark{0%{opacity:1;transform:rotate(var(--a)) translateX(6px) scale(1.4)}70%{opacity:.9}100%{opacity:0;transform:rotate(var(--a)) translateX(var(--d)) scale(.3)}}
 @media (prefers-reduced-motion:reduce){.stage.hit,.stage.hit::after,.spark-burst i{animation:none!important}}
