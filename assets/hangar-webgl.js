@@ -113,7 +113,7 @@ function tick(ms){
    model.root.rotation.set(pitch+Math.sin(seconds*.7)*.016,yaw,Math.sin(seconds*.8)*.02);
    model.root.position.y=Math.sin(seconds*1.25)*.012;
    model.update(seconds,.3);
-   camera.position.set(0,.22,.59*zoom);camera.lookAt(0,-.008,0);
+   camera.position.set(0,.145,.39*zoom);camera.lookAt(0,.015,0);
    renderer.render(scene,camera);
   }
  }catch(error){console.error("[Ангар] Ошибка кадра:",error);
