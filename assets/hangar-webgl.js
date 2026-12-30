@@ -3,13 +3,15 @@ import {aE as WebGLRenderer,aF as Scene,aG as PerspectiveCamera,aO as Directiona
 import {GeometryBuilder,droneMaterials as materials} from "./scene-CJL7qNUR.js";
 const IDS=["scout","racer","cine","cargo","long"];
 let host=null,canvas=null,renderer=null,scene=null,camera=null,model=null,frameId=0;
-let active="",yaw=-.65,pitch=-.3,drag=null,previous=0;
+let podiumMeshes=[];
+let active="",yaw=-.72,pitch=-.38,drag=null,previous=0;
 const PAINTS=[{name:"Графитовый карбон",hex:"#2b2f36"},{name:"Арктический белый",hex:"#e2e8f0"},{name:"Тактический оливковый",hex:"#4b5335"},{name:"Спасательный оранжевый",hex:"#ea580c"},{name:"Песочный пустынный",hex:"#c2a878"}];
 function dispose(){
  cancelAnimationFrame(frameId);frameId=0;
  if(model){scene?.remove(model.root);model.dispose();model=null}
  if(renderer){renderer.dispose();renderer.forceContextLoss();renderer=null}
  if(canvas){canvas.remove();canvas=null}
+ for(const mesh of podiumMeshes){mesh.geometry.dispose();mesh.material.dispose()}podiumMeshes=[];
  scene=null;camera=null;host=null;
 }
 function selectId(){
@@ -30,10 +32,33 @@ function change(){
    renderer.setClearColor(0,0);
    scene=new Scene();camera=new PerspectiveCamera(45,1,.01,20);
    const key=new DirectionalLight(0xffffff,3);key.position.set(1.7,2.4,2.8);scene.add(key);
-   const rim=new DirectionalLight(0x9acfff,2);rim.position.set(-2,1.3,-1.7);scene.add(rim);
+   const rim=new DirectionalLight(0xa6dcff,4.2);rim.position.set(-2.2,2.4,-2.8);scene.add(rim);
+   const warmRim=new DirectionalLight(0xffc68a,2.1);warmRim.position.set(2.4,1.1,-1.5);scene.add(warmRim);
    scene.add(new HemisphereLight(0xcfe8ff,0x263346,2.2));
-   const geometry=new GeometryBuilder();geometry.disc(materials.graphite,[0,-205,0],490,18,[-Math.PI/2,0,0],64);
-   const podium=new Mesh(geometry.build(),new MeshStandardMaterial({vertexColors:true,metalness:.48,roughness:.5}));podium.receiveShadow=true;scene.add(podium);
+   const platform=new GeometryBuilder();
+   platform.disc(materials.graphite,[0,-210,0],405,13,[-Math.PI/2,0,0],64);
+   platform.disc(materials.slate,[0,-202,0],390,3,[-Math.PI/2,0,0],64);
+   platform.disc(materials.dark,[0,-199,0],320,3,[-Math.PI/2,0,0],64);
+   platform.disc(materials.graphite,[0,-197,0],275,3,[-Math.PI/2,0,0],64);
+   const podium=new Mesh(platform.build(),new MeshStandardMaterial({vertexColors:true,metalness:.62,roughness:.36}));
+   podium.receiveShadow=true;scene.add(podium);podiumMeshes.push(podium);
+   const marks=new GeometryBuilder();
+   const ring=(radius,width,segments,material)=>{
+    for(let i=0;i<segments;i++){
+     const a=i*2*Math.PI/segments,b=(i+1)*2*Math.PI/segments;
+     const x1=Math.cos(a)*radius,z1=Math.sin(a)*radius,x2=Math.cos(b)*radius,z2=Math.sin(b)*radius;
+     const mid=[(x1+x2)/2,-194,(z1+z2)/2];
+     const len=Math.hypot(x2-x1,z2-z1);
+     marks.block(material,mid,[width,2,len],[0,-(a+b)/2,0],0.7);
+    }
+   };
+   ring(381,3,64,materials.nickel);ring(310,2,64,materials.alloy);ring(218,1.5,64,materials.silver);
+   for(let i=0;i<48;i++){
+    const a=i*Math.PI/24,r=i%4===0?344:355;
+    marks.block(i%4===0?materials.silver:materials.nickel,[Math.cos(a)*r,-192,Math.sin(a)*r],[i%4===0?25:12,2,2],[0,-a,0],.4);
+   }
+   const marksMesh=new Mesh(marks.build(),new MeshStandardMaterial({vertexColors:true,metalness:.78,roughness:.25,emissive:0x0d2937,emissiveIntensity:.55}));
+   scene.add(marksMesh);podiumMeshes.push(marksMesh);
    const bounce=new DirectionalLight(0x5caad1,.8);bounce.position.set(-1,-.2,1.8);scene.add(bounce);
    canvas.addEventListener("pointerdown",e=>{drag={x:e.clientX,y:e.clientY,yaw,pitch};canvas.setPointerCapture(e.pointerId)});
    canvas.addEventListener("pointermove",e=>{if(!drag)return;yaw=drag.yaw+(e.clientX-drag.x)*.009;pitch=Math.max(-1.1,Math.min(.2,drag.pitch+(e.clientY-drag.y)*.007))});
@@ -88,7 +113,7 @@ function tick(ms){
    model.root.rotation.set(pitch+Math.sin(seconds*.7)*.016,yaw,Math.sin(seconds*.8)*.02);
    model.root.position.y=Math.sin(seconds*1.25)*.012;
    model.update(seconds,.3);
-   camera.position.set(0,.28,.96*zoom);camera.lookAt(0,-.015,0);
+   camera.position.set(0,.22,.59*zoom);camera.lookAt(0,-.008,0);
    renderer.render(scene,camera);
   }
  }catch(error){console.error("[Ангар] Ошибка кадра:",error);
