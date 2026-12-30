@@ -200,3 +200,8 @@
 .hangar-view .skyward-fleet-webgl:active{cursor:grabbing}
 .hangar-view .hangar-tag{z-index:2;pointer-events:none}
 @media (max-height:620px){.hangar-view{min-height:clamp(160px,27cqh,230px)}}
+
+.skyward-paint-picker{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);z-index:5;display:flex;gap:9px;padding:8px 12px;border-radius:20px;background:rgba(9,18,29,.72);backdrop-filter:blur(8px)}
+.skyward-paint{width:24px;height:24px;border:2px solid rgba(255,255,255,.55);border-radius:50%;cursor:pointer;box-shadow:0 2px 8px #0008}
+.skyward-paint:hover,.skyward-paint:focus-visible{outline:2px solid white;outline-offset:2px}
+.hangar-stats .hangar-stat i{transition:width .32s ease,background-color .32s ease}
