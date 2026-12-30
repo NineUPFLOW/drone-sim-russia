@@ -191,3 +191,12 @@
   .stage .home .main-controls .fly,.stage .home .main-controls .choose,
   .home .main-controls .choose>svg:last-child{transition:none}
 }
+
+
+/* Live fleet renderer: full preview viewport, no static image on top. */
+.hangar-view{position:relative;min-height:clamp(210px,34cqh,330px);background:radial-gradient(ellipse at 50% 32%,rgba(104,145,185,.24),rgba(8,13,23,.95) 75%);isolation:isolate}
+.hangar-view:has(.skyward-fleet-webgl) .drone3d{display:none!important}
+.hangar-view .skyward-fleet-webgl{position:absolute;inset:0;display:block;width:100%;height:100%;touch-action:none;cursor:grab;z-index:1}
+.hangar-view .skyward-fleet-webgl:active{cursor:grabbing}
+.hangar-view .hangar-tag{z-index:2;pointer-events:none}
+@media (max-height:620px){.hangar-view{min-height:clamp(160px,27cqh,230px)}}
