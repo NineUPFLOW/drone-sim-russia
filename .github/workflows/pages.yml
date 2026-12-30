@@ -29,6 +29,8 @@ jobs:
         uses: actions/upload-pages-artifact@v3
         with:
           path: .
+      - name: Дождаться индексации артефакта GitHub Pages
+        run: sleep 25
       - name: Опубликовать сайт
         id: deployment
         uses: actions/deploy-pages@v4
