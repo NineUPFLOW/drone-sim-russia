@@ -99,7 +99,7 @@ export function createDroneMesh(droneId="scout",colorHex){
      const prop=new Mesh(bladeGeometry(j%2?1:-1),new MeshStandardMaterial({vertexColors:true,metalness:.18,roughness:.43,side:2}));
      prop.position.set(x*.001,.063,z*.001);
      root.add(prop);added.push(prop);rotors.push({mesh:prop,spin:j%2?1:-1});
-     const blur=new Mesh(blurGeometry(),new MeshBasicMaterial({vertexColors:true,transparent:true,opacity:.27,depthWrite:false,side:2}));
+     const blur=new Mesh(blurGeometry(),new MeshBasicMaterial({color:0xe4eef7,transparent:true,opacity:.08,depthWrite:false,side:2,blending:2}));
      blur.position.copy(prop.position);root.add(blur);added.push(blur);rotors[rotors.length-1].blur=blur;
    }
  }
@@ -118,7 +118,7 @@ export function createDroneMesh(droneId="scout",colorHex){
  return {root,id,createDroppedPayload(){return box?.clone(true)},update(time,throttle=0.25,tilt=0,roll=0,yaw=0,battery=100,wind=0,ability){
   if(disposed)return;original.update(time,throttle,tilt,roll,yaw,battery,wind);
   if(payload){const length=ability?.cable??0;payload.visible=ability?.cargoMode!=="released";payload.rotation.set(ability?.swingZ??0,0,-(ability?.swingX??0));box.position.y=-.067-length;cable.scale.y=.067+length;cable.position.y=-cable.scale.y/2}
-  for(const item of rotors){item.mesh.rotation.y=time*42*item.spin;item.blur.rotation.y=-time*15*item.spin;item.blur.visible=throttle>.12}
+  for(const item of rotors){item.mesh.rotation.y=time*42*item.spin;item.blur.rotation.y=-time*15*item.spin;item.blur.visible=throttle>.32;item.blur.material.opacity=.04+throttle*.1}
   for(const item of navLights)item.mesh.visible=Math.sin(time*3.2+item.phase)>-.25;
  },dispose(){
   if(disposed)return;disposed=true;original.dispose();

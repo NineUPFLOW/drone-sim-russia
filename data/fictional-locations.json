@@ -157,6 +157,51 @@
         "status": "built",
         "source": "local-procedural-plan"
       }
+    },
+    {
+      "id": "neon",
+      "name": "Неонград",
+      "sector": "Сектор 11 · Ночная Волна",
+      "landmarks": [
+        "Башня Ноль",
+        "Неоновый Мост",
+        "Зал Света",
+        "Игла Горизонта"
+      ],
+      "scene": {
+        "status": "built",
+        "source": "local-procedural-plan"
+      }
+    },
+    {
+      "id": "canyon",
+      "name": "Ветрогорье",
+      "sector": "Сектор 12 · Каньон Ветров",
+      "landmarks": [
+        "Плотина Ветров",
+        "Ветряная Башня",
+        "Каменный Мост",
+        "Станция Ветра"
+      ],
+      "scene": {
+        "status": "built",
+        "source": "local-procedural-plan"
+      }
+    },
+    {
+      "id": "cosmodrome",
+      "name": "Аврора",
+      "sector": "Сектор 13 · Космопорт",
+      "landmarks": [
+        "Стартовый Комплекс",
+        "Ангар Аврора",
+        "Кран Полярной",
+        "Диспетчерская"
+      ],
+      "scene": {
+        "status": "built",
+        "source": "local-procedural-plan"
+      }
     }
   ]
 }

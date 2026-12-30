@@ -487,7 +487,7 @@
 .stage .sheet.page-drone>header{
  display:flex!important;flex-direction:row!important;justify-content:space-between!important;
  align-items:center!important;width:100%!important;max-width:none!important;
- padding:12px 16px!important;margin:0!important;gap:12px!important;
+ padding:20px 16px 12px!important;margin:0!important;gap:12px!important;
 }
 .stage .sheet.page-drone>header>h2{flex:1 1 auto;min-width:0;margin:0!important;text-align:left!important}
 .stage .sheet.page-drone>header>[data-testid="sheet-close"]{
@@ -897,4 +897,233 @@ body.skyward-free .skyward-poi-panel{display:none!important}
 .skyward-minimap{cursor:zoom-in}
 @media (max-width:700px) and (orientation:portrait){
  .hud .skyward-map-panel{display:flex!important}
+}
+
+/* SKYWARD premium UI pass: one visual language for every terminal screen. */
+:root{
+ --sw-gold:#ffd27d;
+ --sw-gold-soft:#f4bd63;
+ --sw-ink:#06111d;
+ --sw-panel:rgba(8,18,29,.86);
+ --sw-line:rgba(169,211,233,.18);
+ --sw-muted:#9fb6c8;
+}
+.stage .sheet:not(.page-city):not(.page-sky){
+ background:linear-gradient(145deg,rgba(6,15,25,.97),rgba(8,22,35,.91) 52%,rgba(5,13,23,.97));
+ border-left:1px solid rgba(173,218,241,.14);
+ box-shadow:inset 0 1px rgba(255,255,255,.04),-22px 0 70px rgba(0,0,0,.34);
+}
+.stage .sheet>header{
+ position:sticky;top:0;z-index:20;
+ background:linear-gradient(180deg,rgba(7,17,28,.96),rgba(7,17,28,.76));
+ border-bottom:1px solid rgba(174,216,238,.12);
+}
+.stage .sheet>header h2{letter-spacing:.015em}
+.stage .sheet>header small{color:var(--sw-muted);letter-spacing:.1em;text-transform:uppercase;font-size:10px;font-weight:650}
+.stage .sheet>header [data-testid="sheet-close"]{
+ background:rgba(255,255,255,.07)!important;border:1px solid rgba(255,255,255,.15)!important;
+ border-radius:10px!important;color:#eaf6ff!important;font-weight:650!important;
+ min-height:38px;padding:8px 14px!important;
+}
+.stage .sheet>header [data-testid="sheet-close"]:hover{background:rgba(255,255,255,.13)!important;border-color:rgba(255,208,125,.45)!important;color:#fff!important}
+.stage .sheet :is(button,kbd):focus-visible{outline:2px solid var(--sw-gold);outline-offset:3px}
+.stage .sheet .switches button{border-radius:8px;transition:background .16s,color .16s,transform .16s}
+.stage .sheet .switches button:hover{color:#fff;background:rgba(255,255,255,.055)}
+.stage .sheet .switches button.on{color:var(--sw-gold);background:rgba(255,198,100,.08)}
+.stage .sheet .switches button:after{background:var(--sw-gold);height:1px;bottom:2px}
+
+/* Settings become grouped instrument cards instead of a raw list. */
+.stage .sheet.page-settings .sheet-body{max-width:1120px;margin:0 auto;width:100%;padding:18px 22px 34px}
+.stage .sheet.page-settings .settings-list{
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;
+}
+.stage .sheet.page-settings .row-setting{
+ display:flex;align-items:center;justify-content:space-between;gap:14px;
+ min-height:66px;padding:13px 16px;margin:0;
+ border:1px solid rgba(157,202,226,.14);border-radius:14px;
+ background:linear-gradient(135deg,rgba(17,34,49,.72),rgba(9,21,33,.7));
+ box-shadow:inset 0 1px rgba(255,255,255,.035);
+}
+.stage .sheet.page-settings .row-setting>span{font-size:13px;font-weight:650;letter-spacing:.02em;color:#dcebf5}
+.stage .sheet.page-settings .row-setting p{grid-column:1/-1;margin:4px 0 0;color:var(--sw-muted);font-size:11.5px;line-height:1.45}
+.stage .sheet.page-settings .row-setting:has(p){align-items:flex-start;flex-wrap:wrap}
+.stage .sheet.page-settings .switches{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:2px;flex:0 0 auto}
+.stage .sheet.page-settings .switches button{min-height:34px;padding:6px 10px;font-size:12px;letter-spacing:.01em}
+.stage .sheet.page-settings .row-setting:has(.switches) .switches{margin-left:auto}
+
+/* Weather terminal: readable tabs, arc and caption at every width. */
+.stage .sheet.page-sky .sheet-body{padding:0 26px 20px;max-width:1180px;margin:0 auto;width:100%}
+.stage .sheet.page-sky .condition{max-width:820px;position:relative;z-index:4}
+.stage .sheet.page-sky .row-setting{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.stage .sheet.page-sky .switches{flex-wrap:wrap;gap:2px}
+.stage .sheet.page-sky .switches button{min-height:40px;padding:8px 12px;font-size:13px}
+.stage .sheet.page-sky .condition p{color:#c6d8e5;font-size:12px;line-height:1.45;margin:4px 0 0;max-width:62ch}
+.stage .sheet.page-sky .forecast-label{
+ left:50%!important;right:auto!important;bottom:20px!important;transform:translateX(-50%);
+ width:min(92%,620px)!important;text-align:center;white-space:normal;line-height:1.45;
+ font-size:11px;letter-spacing:.08em;color:#d8e8f2;text-transform:uppercase;
+}
+.stage .sheet.page-sky .day-arc{bottom:74px!important}
+.stage .sheet.page-sky .scenery img{filter:saturate(.9) contrast(1.03)}
+.stage .sheet.page-sky .scenery:after{background:linear-gradient(180deg,rgba(4,14,24,.74),transparent 28%,transparent 68%,rgba(3,12,21,.86)),linear-gradient(90deg,rgba(3,14,24,.92),transparent 52%)}
+
+/* Guide: quick-start cards and key legend before the long manual. */
+.stage .sheet.page-guide .sheet-body{max-width:1020px;margin:0 auto;width:100%;padding:18px 24px 40px}
+.skyward-guide-hero{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 16px}
+.skyward-guide-card{
+ display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;gap:2px 10px;
+ padding:13px 14px;border:1px solid rgba(156,204,229,.16);border-radius:13px;
+ background:linear-gradient(135deg,rgba(19,38,53,.8),rgba(8,20,32,.72));
+}
+.skyward-guide-card>span{grid-row:1/3;align-self:start;font:700 10px/1 Consolas,monospace;color:var(--sw-gold);letter-spacing:.12em;padding-top:3px}
+.skyward-guide-card strong{font-size:13px;color:#f2fbff}
+.skyward-guide-card p{margin:0;color:#a9c0d1;font-size:11.5px;line-height:1.4}
+.skyward-key-row{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+.skyward-key{display:inline-flex;align-items:center;gap:6px;padding:6px 9px;border:1px solid rgba(161,204,227,.15);border-radius:8px;background:rgba(8,19,31,.58);color:#b9cedc;font-size:10.5px;letter-spacing:.04em;text-transform:uppercase}
+.skyward-key kbd{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 4px;border:1px solid rgba(255,210,125,.42);border-radius:5px;background:rgba(255,202,110,.08);color:var(--sw-gold);font:700 10px/1 Consolas,monospace;text-transform:none}
+.stage .sheet.page-guide h2{color:var(--sw-gold);font-size:15px;letter-spacing:.02em;margin-top:20px}
+.stage .sheet.page-guide h2:before{content:"";display:inline-block;width:3px;height:13px;margin-right:8px;vertical-align:-1px;background:var(--sw-gold);border-radius:2px}
+.stage .sheet.page-guide p{color:#b9ccd9;font-size:13px;line-height:1.62}
+
+/* Journal and ranking get a compact real-data header. */
+.skyward-stat-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 18px}
+.skyward-stat{display:grid;gap:2px;padding:12px 13px;border:1px solid rgba(156,204,229,.15);border-radius:12px;background:linear-gradient(145deg,rgba(18,37,52,.76),rgba(7,18,29,.7))}
+.skyward-stat span{font-size:9.5px;font-weight:650;letter-spacing:.12em;text-transform:uppercase;color:#8da8bb}
+.skyward-stat strong{font:700 20px/1.1 "Consolas",monospace;color:#f6fbff}
+.skyward-stat small{font-size:10px;color:#8fa8b9}
+.skyward-start-cta{
+ align-self:flex-start;margin-top:14px;min-height:42px;padding:9px 16px;border-radius:10px;
+ border:1px solid rgba(255,205,113,.42);background:rgba(255,198,99,.09);
+ color:var(--sw-gold);font-weight:700;font-size:12.5px;letter-spacing:.03em;
+}
+.skyward-start-cta:hover{background:rgba(255,198,99,.16);color:#fff1cf}
+.stage .sheet.page-ranking .sheet-body,.stage .sheet.page-profile .sheet-body{max-width:1100px;margin:0 auto;width:100%;padding:18px 22px 32px}
+
+/* Hangar and terminal surfaces keep the same tactical glass. */
+.stage .sheet.page-drone .hangar-view{
+ border:1px solid rgba(157,211,235,.22)!important;
+ box-shadow:inset 0 0 80px rgba(35,100,135,.1),0 18px 50px rgba(0,0,0,.25);
+}
+.stage .sheet.page-drone .hangar .choices .choice{
+ background:linear-gradient(145deg,rgba(18,34,47,.82),rgba(7,18,29,.78))!important;
+ border-color:rgba(157,204,227,.16)!important;
+}
+.stage .sheet.page-drone .hangar .choices .choice.on{
+ border-color:rgba(255,207,122,.7)!important;
+ box-shadow:inset 0 0 0 1px rgba(255,207,122,.12),0 0 18px rgba(255,190,87,.08);
+}
+.stage .sheet.page-drone .hangar .apply{
+ background:linear-gradient(120deg,#ffe4a6,#f4b955)!important;
+ box-shadow:0 8px 24px rgba(217,148,46,.18)!important;
+}
+.stage .sheet.page-drone .hangar .apply:hover{filter:brightness(1.05);transform:translateY(-1px)}
+
+/* Landscape phones: keep the home mast and all four options inside the viewport. */
+@media (orientation:landscape) and (max-height:560px){
+ .home{--base:20px;--rail:44%}
+ .home .topbar{left:20px!important;right:20px!important;top:10px!important;gap:8px}
+ .home .brand{font-size:12px!important}
+ .home .top-actions{gap:3px!important}
+ .stage .home .top-actions button{min-width:30px;min-height:32px;font-size:14px;padding:0 4px}
+ .home .frequency{display:none}
+ .home .mast{top:56px!important;left:20px!important;width:44%!important}
+ .home .mast h1{font-size:clamp(28px,7.2vh,48px)!important;white-space:nowrap}
+ .home .mast h1 span{font-size:.3em!important;letter-spacing:.3em!important;margin-top:.36em!important}
+ .home .plan{left:20px!important;top:auto!important;bottom:10px!important;height:calc(100% - 186px)!important;width:44%!important}
+ .home .main-controls{justify-content:flex-start;gap:2px}
+ .stage .home .main-controls .fly{flex:0 0 42px!important;height:42px!important;min-height:42px!important;font-size:20px!important;margin-bottom:4px}
+ .stage .home .main-controls .choose{flex:1 1 34px;min-height:34px!important;padding:4px 10px!important;font-size:11px!important;gap:6px!important}
+ .stage .home .main-controls .choose small{display:none!important}
+ .stage .home .main-controls .choose strong{font-size:12px!important}
+ .home .display-ship{left:74%!important;top:47%!important;width:53%!important}
+ .home .reel-label{display:none!important}
+ .home .credits{display:none!important}
+ .stage .sheet.page-drone .hangar .apply{min-height:42px!important;padding:9px 14px!important;font-size:13px!important}
+ .stage .sheet.page-drone .hangar-view{min-height:150px!important}
+}
+@media (max-width:620px){
+ .stage .sheet.page-settings .sheet-body{padding:12px 14px 26px}
+ .stage .sheet.page-settings .settings-list{grid-template-columns:1fr;gap:7px}
+ .stage .sheet.page-settings .row-setting{min-height:56px;padding:10px 12px;flex-wrap:wrap}
+ .stage .sheet.page-settings .row-setting>span{font-size:12px}
+ .stage .sheet.page-settings .switches{width:100%;justify-content:flex-start}
+ .stage .sheet.page-settings .switches button{min-height:32px;padding:5px 9px;font-size:11px}
+ .skyward-guide-hero{grid-template-columns:1fr;gap:7px}
+ .skyward-guide-card{padding:10px 12px}
+ .skyward-stat-strip{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .skyward-stat strong{font-size:17px}
+ .stage .sheet.page-guide .sheet-body,.stage .sheet.page-ranking .sheet-body,.stage .sheet.page-profile .sheet-body{padding:12px 14px 26px}
+ .stage .sheet.page-sky .sheet-body{padding:0 14px 16px}
+ .stage .sheet.page-sky .row-setting{align-items:flex-start;gap:6px}
+ .stage .sheet.page-sky .switches{width:100%;justify-content:flex-start;flex-wrap:wrap}
+ .stage .sheet.page-sky .switches button{min-height:34px;padding:6px 9px;font-size:11px}
+ .stage .sheet.page-sky .condition p{font-size:11px}
+ .stage .sheet.page-sky .forecast-label{bottom:14px!important;font-size:9.5px;letter-spacing:.06em;width:92%!important}
+ .stage .sheet.page-sky .day-arc{bottom:64px!important}
+ .stage .overlay:not(.enter-city){background:rgba(3,11,19,.5)}
+}
+@media (prefers-reduced-motion:reduce){
+ .skyward-guide-card,.skyward-stat,.stage .sheet .switches button{transition:none!important}
+}
+
+/* Alignment and no-overlap corrections for the premium pass. */
+.stage .sheet.page-settings .sheet-body{max-width:none;margin:0;padding:18px max(24px,6vw) 34px}
+.stage .sheet.page-settings .settings-list{grid-template-columns:1fr!important}
+.stage .sheet.page-settings .row-setting{flex-wrap:wrap;min-width:0}
+.stage .sheet.page-settings .switches{max-width:100%;min-width:0}
+.stage .sheet.page-guide .sheet-body,
+.stage .sheet.page-ranking .sheet-body,
+.stage .sheet.page-profile .sheet-body{max-width:none;margin:0;padding:18px max(24px,6vw) 34px}
+.stage .sheet.page-profile .totals{display:none!important}
+.stage .sheet.page-drone .hangar .apply{position:static!important;bottom:auto!important;margin-top:8px!important}
+.stage .sheet.page-drone .hangar .choices{padding-bottom:0!important}
+.stage .sheet.page-drone .hangar .choices .choice{min-height:54px}
+@media (orientation:landscape) and (max-height:560px){
+ .home .mast,.home .plan{transform:none!important}
+ .home .plan{height:calc(100% - 190px)!important}
+}
+.stage .sheet.page-settings .sheet-body,
+.stage .sheet.page-guide .sheet-body,
+.stage .sheet.page-ranking .sheet-body,
+.stage .sheet.page-profile .sheet-body{margin:0!important;width:100%!important;max-width:none!important}
+.stage .sheet.page-settings .settings-list{width:100%!important;max-width:none!important;margin:0!important}
+.stage .sheet.page-settings .sheet-body,
+.stage .sheet.page-guide .sheet-body,
+.stage .sheet.page-ranking .sheet-body,
+.stage .sheet.page-profile .sheet-body{padding-left:0!important;padding-right:0!important}
+@media (max-width:620px){
+ .stage .sheet.page-settings .sheet-body,
+ .stage .sheet.page-guide .sheet-body,
+ .stage .sheet.page-ranking .sheet-body,
+ .stage .sheet.page-profile .sheet-body{padding-left:14px!important;padding-right:14px!important}
+}
+
+/* SKYWARD 2 — release notes and settings polish */
+.page-settings .settings-list > p{
+  max-width:68ch;
+  margin:4px 0 2px;
+  padding:12px 16px;
+  border-left:2px solid rgba(255,206,106,.7);
+  border-radius:0 10px 10px 0;
+  background:rgba(255,255,255,.035);
+  color:var(--sw-muted,#9fb2c8);
+  font-size:13.5px;
+  line-height:1.6;
+}
+@media (max-height:560px){
+  .page-settings .settings-list > p{font-size:12px;padding:8px 12px;max-height:3.5em;overflow:hidden}
+}
+
+/* Settings panel reads as a proper instrument card instead of a bare list. */
+.stage .sheet.page-settings .settings-list{
+  background:rgba(7,14,23,.78);
+  border:1px solid rgba(155,190,214,.16);
+  border-radius:16px;
+  padding:8px 18px;
+  box-shadow:0 22px 60px rgba(0,0,0,.36),inset 0 1px rgba(255,255,255,.04);
+  backdrop-filter:blur(14px);
+}
+.stage .sheet.page-settings>header>h2{color:#f7fbff!important;text-shadow:0 2px 18px rgba(0,0,0,.55)}
+@media (max-height:560px){
+  .stage .sheet.page-settings .settings-list{padding:4px 12px;border-radius:12px}
 }
