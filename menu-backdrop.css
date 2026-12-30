@@ -871,3 +871,30 @@
 /* Controller mode highlight must follow the same aria state as the hint. */
 .stage .pause-card .control-types button[aria-pressed="true"]{background:rgba(126,192,224,.2)!important;border-color:rgba(148,216,246,.48)!important;color:#f2fbff!important}
 .stage .pause-card button.primary[data-key]::before{background:rgba(7,15,22,.74);border-color:rgba(255,255,255,.28);color:#fff}
+
+/* ---- Player comfort: stick visibility, free-flight radar, unstuck ---- */
+.hud .stick-label{display:none!important}
+body.skyward-sticks-off .hud .pad{display:none!important}
+body.skyward-sticks-on .hud .pad{display:grid!important}
+body.skyward-free .skyward-poi-panel{display:none!important}
+.skyward-unstuck{color:#d8f6ff!important}
+.skyward-unstuck:active{color:#ffd178!important;border-color:rgba(255,209,120,.6)!important}
+.skyward-sticks-setting .switches button.on{color:#f6cb72}
+
+/* ---- Settings and city filters on narrow screens ---- */
+@media (max-width:700px){
+ .sheet.page-settings .row-setting{display:grid;grid-template-columns:1fr;gap:5px;align-items:start}
+ .sheet.page-settings .row-setting>span{min-width:0;font-weight:700}
+ .sheet.page-settings .switches{flex-wrap:wrap;justify-content:flex-start;min-width:0}
+ .sheet.page-settings .switches button{padding:6px 7px;font-size:11px;min-height:32px}
+ .sheet.page-settings .row-setting p{flex:1 1 100%}
+ .sheet.page-city .tour-filters{flex-wrap:wrap;gap:6px 10px}
+ .sheet.page-city .tour-filters button{min-height:34px}
+}
+.skyward-rth{color:#ffe0a6!important}
+.skyward-rth:active{background:rgba(255,209,120,.18)!important}
+.skyward-map-panel{pointer-events:auto!important}
+.skyward-minimap{cursor:zoom-in}
+@media (max-width:700px) and (orientation:portrait){
+ .hud .skyward-map-panel{display:flex!important}
+}

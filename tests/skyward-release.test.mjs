@@ -160,3 +160,23 @@ test('hangar hides the static fallback once the live 3D model is mounted', () =>
   assert.ok(js.includes('fallback.hidden=true'), 'the static drone image must not sit behind the live model');
   assert.ok(js.includes('host.classList.add("is-live")'));
 });
+
+test('comfort layer keeps touch sticks, free-flight radar and unstuck/RTH reachable',()=>{
+  const enh=read('assets/skyward-enhancements.js');
+  const css=read('menu-backdrop.css');
+  for(const token of ['skyward.sticks.mode','data-skyward-sticks','KeyU','skyward-unstuck','skyward-rth','skyward-free','Экранные стики','mapRange']) assert.ok(enh.includes(token),token);
+  assert.ok(css.includes('body.skyward-sticks-off .hud .pad'));
+  assert.ok(css.includes('body.skyward-free .skyward-poi-panel'));
+  assert.ok(css.includes('.hud .stick-label{display:none!important}'));
+  assert.ok(css.includes('.hud .skyward-map-panel{display:flex!important}'));
+});
+
+test('every non-survey airframe carries its own navigation lamps and finish',()=>{
+  const factory=read('assets/drone-factory.js');
+  assert.ok(factory.includes('navLights'));
+  assert.ok(factory.includes('Navigation and status lamps'));
+  assert.ok(factory.includes('accent:"#e2e8f0"'));
+  assert.ok(factory.includes('accent:"#ea580c"'));
+  assert.ok(factory.includes('accent:"#c2a878"'));
+  assert.ok(factory.includes('Math.sin(time*3.2+item.phase)'));
+});

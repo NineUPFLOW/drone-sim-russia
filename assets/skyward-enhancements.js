@@ -4,8 +4,8 @@
 (() => {
   "use strict";
   const VERSION = "sw3";
-  const state = { camera: "chase", sound: true, signal: 100, mode: "free" };
-  let hud = null, pauseButton = null, soundButton = null, observer = null, frame = 0, last = 0, scanTimer = 0;
+  const state = { camera: "chase", sound: true, signal: 100, mode: "free", mapRange: 560 };
+  let hud = null, pauseButton = null, soundButton = null, observer = null, frame = 0, last = 0, scanTimer = 0, warnAt = 0;
 
   const session = () => {
     const s = window.__skywardSession;
@@ -18,6 +18,27 @@
     return node;
   };
   const fmt = (value) => Math.max(0, Math.round(Number(value) || 0));
+  const STICK_KEY = "skyward.sticks.mode";
+  function readStickMode() {
+    try {
+      const value = localStorage.getItem(STICK_KEY);
+      if (value === "on" || value === "off") return value;
+    } catch (error) {}
+    return "auto";
+  }
+  function applyStickMode(mode = readStickMode()) {
+    document.body.classList.toggle("skyward-sticks-on", mode === "on");
+    document.body.classList.toggle("skyward-sticks-off", mode === "off");
+    document.querySelectorAll("[data-skyward-sticks]").forEach((button) => {
+      const active = button.dataset.skywardSticks === mode;
+      button.classList.toggle("on", active);
+      button.setAttribute("aria-pressed", String(active));
+    });
+  }
+  function setStickMode(mode) {
+    try { localStorage.setItem(STICK_KEY, mode); } catch (error) {}
+    applyStickMode(mode);
+  }
 
   function readStatus() {
     const s = session();
@@ -48,13 +69,35 @@
     sound.setAttribute("aria-label", "Включить или выключить звук");
     sound.addEventListener("click", toggleSound);
     soundButton = sound;
-    top.append(camera, signal, sound);
+    const lift = make("button", "skyward-unstuck", "U · Подъём");
+    lift.type = "button";
+    lift.dataset.testid = "sky-unstuck";
+    lift.setAttribute("aria-label", "Поднять дрон на два метра и выровнять");
+    lift.addEventListener("click", () => { if (unstuck()) refresh(); });
+    const rth = make("button", "skyward-rth", "R · Возврат");
+    rth.type = "button";
+    rth.dataset.testid = "sky-rth";
+    rth.setAttribute("aria-label", "Вернуть дрон к точке взлёта");
+    rth.addEventListener("click", () => {
+      const s = session();
+      if (!s?.sim) return;
+      if (s.sim.grounded) { s.sim.toast?.("Сначала взлетите", true, 2); return; }
+      s.action("rth");
+      refresh();
+    });
+    top.append(camera, signal, sound, rth, lift);
 
     const panel = make("div", "skyward-map-panel");
     const title = make("strong", "", "КАРТА РАЙОНА");
     const map = make("canvas", "skyward-minimap");
     map.setAttribute("aria-label", "Живая карта города: дом, дрон, дороги и водоёмы");
     map.setAttribute("role", "img");
+    map.title = "Нажмите, чтобы изменить масштаб карты";
+    map.addEventListener("click", () => {
+      state.mapRange = state.mapRange === 560 ? 900 : state.mapRange === 900 ? 300 : 560;
+      map.setAttribute("aria-label", "Живая карта города · масштаб " + state.mapRange + " м");
+      drawMap(readStatus());
+    });
     const legend = make("div", "skyward-map-legend", "Дом · зарядная площадка");
     panel.append(title, map, legend);
     const poi = make("div", "skyward-poi-panel");
@@ -77,6 +120,41 @@
     if (s.sound && typeof s.sound.setVolume === "function") s.sound.setVolume(muted ? 0 : Number(s.settings?.volume ?? 0.8));
     if (!muted && typeof s.unlock === "function") s.unlock();
     updateSound();
+  }
+
+  function mountSettings() {
+    const list = document.querySelector(".sheet.page-settings .settings-list");
+    if (!list) return;
+    let row = list.querySelector(".skyward-sticks-setting");
+    if (!row) {
+      row = make("div", "row-setting skyward-sticks-setting");
+      const label = make("span", "", "Экранные стики");
+      const switches = make("div", "switches");
+      for (const [mode, text] of [["auto", "Авто"], ["on", "Вкл"], ["off", "Выкл"]]) {
+        const button = make("button", "", text);
+        button.type = "button";
+        button.dataset.skywardSticks = mode;
+        button.addEventListener("click", () => setStickMode(mode));
+        switches.append(button);
+      }
+      row.append(label, switches);
+      const scheme = list.querySelector('[data-testid="sticks-2"]')?.closest(".row-setting");
+      if (scheme?.nextSibling) list.insertBefore(row, scheme.nextSibling); else list.append(row);
+    }
+    applyStickMode();
+  }
+
+  function unstuck() {
+    const sim = session()?.sim;
+    if (!sim?.body?.pos) return false;
+    const body = sim.body;
+    body.pos.y = Math.max(Number(body.pos.y) || 0, 0) + 2;
+    if (body.vel?.set) body.vel.set(0, 0, 0);
+    body.bank = 0;
+    body.pitch = 0;
+    body.yawRate = 0;
+    sim.toast?.("Дрон поднят на 2 м · управление восстановлено", false, 3);
+    return true;
   }
 
   function mountPause(card) {
@@ -135,6 +213,14 @@
     text.textContent = stabilized
       ? "Отпускание — автоматическое торможение и удержание горизонта"
       : "Ручной режим (Акро) — без автовыравнивания и торможения";
+  }
+
+  function flightHotkeys(event) {
+    if (event.code !== "KeyU" || event.metaKey || event.ctrlKey || event.altKey) return;
+    const tag = event.target?.tagName;
+    if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+    if (!document.querySelector(".hud") || document.querySelector(".overlay .pause-card")) return;
+    if (unstuck()) { event.preventDefault(); refresh(); }
   }
 
   function pauseHotkeys(event) {
@@ -209,7 +295,7 @@
     const s = session(), sim = s?.sim, world = sim?.world;
     const pos = sim?.body?.pos || { x: 0, z: 0 };
     const heading = (Number(st?.heading) || 0) * Math.PI / 180;
-    const range = 560;
+    const range = state.mapRange || 560;
     ctx.clearRect(0, 0, rect.width, rect.height);
     ctx.save();
     ctx.beginPath();
@@ -315,9 +401,15 @@
 
     const quality = Number.isFinite(st.signal) ? st.signal : 100;
     state.signal = quality;
-    hud.signal.textContent = "Связь " + fmt(quality) + "%";
-    hud.signal.classList.toggle("weak", quality < 55);
+    const low = Number(st.agl) < 3 && Math.abs(Number(st.climb) || 0) > 1.1;
+    const warning = low ? " · низко" : st.edge ? " · граница" : "";
+    hud.signal.textContent = "Связь " + fmt(quality) + "%" + warning;
+    hud.signal.classList.toggle("weak", quality < 55 || low || st.edge);
     hud.signal.classList.toggle("lost", quality < 30);
+    if ((low || st.edge) && Date.now() - warnAt > 5000) {
+      warnAt = Date.now();
+      session()?.sound?.cue?.("warn");
+    }
     hud.noise.classList.toggle("active", quality < 42);
 
     const free = state.mode === "free";
@@ -349,6 +441,10 @@
   }
 
   function scan() {
+    const sim = session()?.sim;
+    const free = sim?.mission?.mode === "free";
+    document.body.classList.toggle("skyward-free", free);
+    document.querySelectorAll(".hud .skyward-map-panel").forEach((panel) => panel.classList.toggle("is-free", free));
     const resultTitle = document.querySelector(".overlay .inter h2");
     if (resultTitle && /заверш/i.test(resultTitle.textContent || "") && !document.querySelector(".skyward-landing-success")) {
       const badge = make("div", "skyward-landing-success", "✓ Посадка выполнена");
@@ -358,6 +454,7 @@
     syncFlightClass();
     document.querySelectorAll(".hud").forEach(mountHud);
     document.querySelectorAll(".overlay .pause-card").forEach(mountPause);
+    mountSettings();
     if (hud && !hud.node.isConnected) { hud = null; if (frame) cancelAnimationFrame(frame); frame = 0; }
     if (pauseButton && !pauseButton.isConnected) pauseButton = null;
     ensureLoop();
@@ -368,6 +465,7 @@
     scanTimer = setTimeout(scan, 120);
   }
 
+  window.addEventListener("keydown", flightHotkeys, true);
   window.addEventListener("keydown", pauseHotkeys, true);
   observer = new MutationObserver(scheduleScan);
   observer.observe(document.documentElement, { subtree: true, childList: true });
