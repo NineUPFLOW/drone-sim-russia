@@ -336,3 +336,21 @@
 @media(prefers-reduced-motion:reduce){
  .stage .inter:has(> .rating),.stage .inter:has(> .rating) *{animation:none!important;transition:none!important}
 }
+
+
+/* Debrief finishing touches: never show flight-damage overlay above results. */
+.stage:has(.overlay .inter > .rating) .dmg-hud,
+.stage:has(.overlay .inter > .rating) .spark-burst,
+.stage:has(.overlay .inter > .rating).hit::before,
+.stage:has(.overlay .inter > .rating).hit::after,
+.stage:has(.overlay .inter > .rating) .hit::before,
+.stage:has(.overlay .inter > .rating) .hit::after{display:none!important;animation:none!important}
+.stage .inter:has(> .rating)>.totals>span{box-sizing:border-box;min-height:84px;align-items:flex-start}
+.stage .inter:has(> .rating)>.button-row:not(.extras){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}
+.stage .inter:has(> .rating)>.button-row:not(.extras)>button{width:100%;height:100%;min-height:44px}
+.stage .inter:has(> .rating)>.button-row.extras:has([data-testid="open-review"]){display:grid;grid-template-columns:1fr}
+.stage .inter:has(> .rating)>.button-row.extras>[data-testid="open-review"]{width:100%;min-height:44px}
+.stage .inter:has(> .rating)>.button-row.extras:has([data-testid="open-review"])>[data-testid="open-album"]{width:100%}
+@container (max-width:380px){
+ .stage .inter:has(> .rating)>.button-row:not(.extras){grid-template-columns:1fr}
+}
