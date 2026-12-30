@@ -34,10 +34,10 @@ function change(){
    renderer=new WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:"high-performance"});
    renderer.setClearColor(0,0);
    scene=new Scene();camera=new PerspectiveCamera(45,1,.01,20);
-   const key=new DirectionalLight(0xffffff,1.9);key.position.set(1.7,2.4,2.8);scene.add(key);
-   const rim=new DirectionalLight(0xa6dcff,2.6);rim.position.set(-2.2,2.4,-2.8);scene.add(rim);
-   const warmRim=new DirectionalLight(0xffc68a,1.25);warmRim.position.set(2.4,1.1,-1.5);scene.add(warmRim);
-   scene.add(new HemisphereLight(0xcfe8ff,0x1a2330,1.15));
+   const key=new DirectionalLight(0xffffff,2.25);key.position.set(1.7,2.4,2.8);scene.add(key);
+   const rim=new DirectionalLight(0xa6dcff,3.25);rim.position.set(-2.2,2.4,-2.8);scene.add(rim);
+   const warmRim=new DirectionalLight(0xffc68a,1.5);warmRim.position.set(2.4,1.1,-1.5);scene.add(warmRim);
+   scene.add(new HemisphereLight(0xcfe8ff,0x1a2330,1.3));
    const platform=new GeometryBuilder();
    platform.disc(materials.graphite,[0,-72,0],212,14,[-Math.PI/2,0,0],64);
    platform.disc(materials.slate,[0,-66,0],205,2,[-Math.PI/2,0,0],64);
@@ -127,7 +127,7 @@ function tick(ms){
    model.root.rotation.set(pitch+Math.sin(seconds*.7)*.016,yaw,Math.sin(seconds*.8)*.02);
    model.root.position.y=baseLift+Math.sin(seconds*1.25)*.012;
    model.update(seconds,.3);
-   const aspect=Math.max(.4,canvas.clientWidth/Math.max(1,canvas.clientHeight)),fit=Math.max(1,2.2/aspect);camera.position.set(.108*zoom*fitScale*fit,baseLift+.096*fitScale*fit,.29*zoom*fitScale*fit);camera.lookAt(0,baseLift+.012*fitScale,0);
+   const aspect=Math.max(.4,canvas.clientWidth/Math.max(1,canvas.clientHeight)),fit=Math.max(1,2.0/aspect);camera.position.set(.14*zoom*fitScale*fit,baseLift+.102*fitScale*fit,.325*zoom*fitScale*fit);camera.lookAt(0,baseLift+.014*fitScale,0);
    renderer.render(scene,camera);
   }
  }catch(error){console.error("[Ангар] Ошибка кадра:",error);

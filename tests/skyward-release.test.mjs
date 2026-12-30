@@ -133,7 +133,7 @@ test('narrow screens keep the POI panel clear of controls and offer rotation gui
   assert.ok(css.includes('top:136px;left:220px;width:230px'));
   assert.ok(css.includes('body.skyward-flying #skyward-rotate'));
   assert.ok(js.includes('skyward-flying'), 'flight class must drive the portrait overlay');
-  assert.ok(read('assets/hangar-webgl.js').includes('2.2/aspect'), 'hangar camera must fit narrow previews');
+  assert.ok(read('assets/hangar-webgl.js').includes('2.0/aspect'), 'hangar camera must fit narrow previews');
 });
 
 test('free-flight HUD copy is readable and starts with a real take-off hint', () => {
